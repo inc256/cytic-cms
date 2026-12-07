@@ -30,4 +30,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/settings");
   });
+
+  it("matches the Attendance page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/attendance");
+
+    expect(matches.at(-1)?.routeId).toBe("/attendance");
+  });
 });

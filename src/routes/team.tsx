@@ -42,7 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getSupabaseClient } from "@/lib/supabase";
-import { isCmsRole, type CmsRole } from "@/lib/cms-access";
+import { CMS_ROLES, isCmsRole, type CmsRole } from "@/lib/cms-access";
 import { meta } from "@/lib/seo";
 import {
   deleteDigitalSignature,
@@ -98,6 +98,10 @@ type ProfileForm = {
   id_document_path: string | null;
   digital_signature_path: string | null;
 };
+
+function profileDisplayName(profile: TeamProfile, user?: CmsUser) {
+  return profile.full_name.trim() || user?.full_name.trim() || user?.email || "Unnamed team member";
+}
 
 const emptyForm: ProfileForm = {
   user_id: "",
@@ -262,6 +266,10 @@ function Page() {
 
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form.user_id) {
+      toast.error("Choose an existing Supabase Auth account before saving.");
+      return;
+    }
     const supabase = getSupabaseClient();
     if (!supabase) {
       toast.error("Supabase is not configured.");
@@ -353,9 +361,10 @@ function Page() {
   };
 
   const deleteProfile = async (profile: TeamProfile) => {
+    const user = users.find((candidate) => candidate.user_id === profile.user_id);
     if (
       !window.confirm(
-        `Remove ${profile.full_name}'s team profile? Their Supabase Auth account will remain.`,
+        `Remove ${profileDisplayName(profile, user)}'s team profile? Their Supabase Auth account will remain.`,
       )
     )
       return;
@@ -494,6 +503,7 @@ function Page() {
             <TableBody>
               {filteredProfiles.map((profile) => {
                 const user = users.find((candidate) => candidate.user_id === profile.user_id);
+                const displayName = profileDisplayName(profile, user);
                 return (
                   <TableRow key={profile.user_id}>
                     <TableCell>
@@ -507,7 +517,7 @@ function Page() {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium">{profile.full_name}</p>
+                          <p className="font-medium">{displayName}</p>
                           <p className="text-xs text-muted-foreground">
                             {profile.phone || "No phone"}
                           </p>
@@ -542,7 +552,7 @@ function Page() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Edit ${profile.full_name}`}
+                          aria-label={`Edit ${displayName}`}
                           onClick={() => startEdit(profile)}
                         >
                           <Pencil className="size-4" />
@@ -550,7 +560,7 @@ function Page() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Delete ${profile.full_name}`}
+                          aria-label={`Delete ${displayName}`}
                           disabled={deleting === profile.user_id}
                           onClick={() => void deleteProfile(profile)}
                         >
@@ -571,13 +581,16 @@ function Page() {
           <DialogHeader>
             <DialogTitle>{editing ? "Edit team profile" : "Create team profile"}</DialogTitle>
             <DialogDescription>
-              Personal data and ID files are stored in CEO-restricted Supabase resources.
+              Choose an account to create the profile. Add the remaining details now or edit them
+              later. Personal data and ID files are stored in CEO-restricted Supabase resources.
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-5" onSubmit={(event) => void saveProfile(event)}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="team-account">Supabase Auth account</Label>
+                <Label htmlFor="team-account">
+                  Supabase Auth account <span className="text-muted-foreground">(required)</span>
+                </Label>
                 <Select
                   value={form.user_id}
                   disabled={Boolean(editing)}
@@ -603,21 +616,35 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="team-name">Full name</Label>
+                <Label htmlFor="team-name">Full name (optional)</Label>
                 <Input
                   id="team-name"
-                  required
                   value={form.full_name}
                   onChange={(event) => setForm({ ...form, full_name: event.target.value })}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="team-title">Job title / position</Label>
-                <Input
-                  id="team-title"
+                <Select
                   value={form.job_title}
-                  onChange={(event) => setForm({ ...form, job_title: event.target.value })}
-                />
+                  onValueChange={(jobTitle) => setForm({ ...form, job_title: jobTitle })}
+                >
+                  <SelectTrigger id="team-title">
+                    <SelectValue placeholder="Choose a CMS role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {form.job_title && !isCmsRole(form.job_title) && (
+                      <SelectItem value={form.job_title}>
+                        Existing title: {form.job_title}
+                      </SelectItem>
+                    )}
+                    {CMS_ROLES.map((role) => (
+                      <SelectItem key={role} value={role}>
+                        {role}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="team-dob">Date of birth</Label>

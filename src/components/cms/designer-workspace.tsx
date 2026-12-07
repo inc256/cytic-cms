@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-context";
 import { AnalyticsState } from "@/components/cms/analytics-state";
 import { PageHeader, Panel } from "@/components/cms/primitives";
+import { AttendanceDashboardPanel } from "@/components/cms/attendance-widgets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -289,6 +290,9 @@ export function DesignerWorkspaceOverview() {
         title="Designer Workspace"
         description="The internal handbook, procedures, tools, and updates designers need to do their best work."
       />
+      <div className="mb-6">
+        <AttendanceDashboardPanel />
+      </div>
       <State loading={loading} error={error} retry={() => void load()} />
       {!loading && !error && (
         <div className="space-y-6">

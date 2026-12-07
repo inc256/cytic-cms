@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { canAccessPath, CMS_ROLES, defaultPathForRole, isCmsRole } from "@/lib/cms-access";
-import { findCrumbs } from "@/components/cms/nav";
+import { canAccessPath, CMS_ROLES, isCmsRole } from "@/lib/cms-access";
+import { findCrumbs, firstAccessiblePathForRole } from "@/components/cms/nav";
 
 describe("CMS role access", () => {
   it("defines the requested role set", () => {
@@ -31,6 +31,12 @@ describe("CMS role access", () => {
     expect(canAccessPath("CEO", "/team")).toBe(true);
     for (const role of CMS_ROLES.filter((role) => role !== "CEO")) {
       expect(canAccessPath(role, "/team")).toBe(false);
+    }
+  });
+
+  it("allows all signed-in roles to open the Attendance page", () => {
+    for (const role of CMS_ROLES) {
+      expect(canAccessPath(role, "/attendance")).toBe(true);
     }
   });
 
@@ -81,17 +87,17 @@ describe("CMS role access", () => {
       expect(canAccessPath(role, "/")).toBe(true);
     }
     expect(canAccessPath("DESIGNER", "/designer-workspace/")).toBe(true);
-    expect(defaultPathForRole("DESIGNER")).toBe("/designer-workspace");
+    expect(firstAccessiblePathForRole("DESIGNER")).toBe("/designer-workspace");
     expect(canAccessPath("CONTENT EDITOR", "/")).toBe(false);
     expect(canAccessPath("DESIGNER", "/")).toBe(false);
   });
 
   it("chooses an accessible initial route for every role", () => {
     for (const role of CMS_ROLES) {
-      expect(canAccessPath(role, defaultPathForRole(role))).toBe(true);
+      expect(canAccessPath(role, firstAccessiblePathForRole(role))).toBe(true);
     }
-    expect(defaultPathForRole("CONTENT EDITOR")).toBe("/website/portfolio");
-    expect(defaultPathForRole("DESIGNER")).toBe("/designer-workspace");
+    expect(firstAccessiblePathForRole("CONTENT EDITOR")).toBe("/website/services");
+    expect(firstAccessiblePathForRole("DESIGNER")).toBe("/designer-workspace");
   });
 
   it("limits business analytics to CEO, finance, and secretary", () => {
@@ -103,7 +109,7 @@ describe("CMS role access", () => {
     expect(canAccessPath("FINANCE", "/analytics/invoices")).toBe(true);
     expect(canAccessPath("SECRETARY", "/analytics/invoices")).toBe(false);
     expect(canAccessPath("INVESTOR", "/analytics/invoices")).toBe(false);
-    expect(defaultPathForRole("SECRETARY")).toBe("/");
+    expect(firstAccessiblePathForRole("SECRETARY")).toBe("/");
   });
 
   it("restricts the entire Website workspace to CEO and content editor", () => {
@@ -120,7 +126,7 @@ describe("CMS role access", () => {
       expect(canAccessPath("SECRETARY", path)).toBe(false);
       expect(canAccessPath("DESIGNER", path)).toBe(false);
     }
-    expect(defaultPathForRole("CONTENT EDITOR")).toBe("/website/portfolio");
+    expect(firstAccessiblePathForRole("CONTENT EDITOR")).toBe("/website/services");
   });
 
   it("allows editors across Website while denying deleted CMS areas", () => {

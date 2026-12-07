@@ -25,8 +25,10 @@ role.
 The app checks role access in its navigation and route gate; Supabase row-level
 security separately protects quote requests. CEO has full workspace access;
 other roles are limited to the sections described by the Users & Permissions
-page. Sign in at your CMS URL using `mubarakluutu20@gmail.com` and the password
-you set when creating the Auth user.
+page. Users are routed to the first navigation page their role can access
+instead of seeing an access-denied screen; DESIGNER starts at Designer Overview.
+Sign in at your CMS URL using `mubarakluutu20@gmail.com` and the password you
+set when creating the Auth user.
 
 Overview is available to CEO, FINANCE, INVESTOR, PARTNER, and SECRETARY.
 Business Analytics is available to CEO, FINANCE, and SECRETARY.
@@ -118,6 +120,22 @@ legally appropriate. Create or invite accounts in Supabase Dashboard →
 Authentication → Users; then assign their CMS role from Users & Permissions
 and create a profile in Team. The migration prevents a CEO from demoting their
 own account or removing the last CEO role.
+In Team, only the existing Auth account is required to create a profile; you
+can add the name and other details later. Job title / position is selected from
+the configured CMS roles.
+
+### Attendance
+
+Run [`supabase/attendance.sql`](./supabase/attendance.sql) after
+[`supabase/rbac.sql`](./supabase/rbac.sql) and
+[`supabase/user-management.sql`](./supabase/user-management.sql). It requires
+team profiles and the `has_cms_role` function. The CEO records check-ins and
+check-outs from Attendance; check-in and checkout times use the database clock.
+An open session continues to show the worker as at the office until the CEO
+checks them out. Each signed-in user can read only their own attendance records,
+while the CEO can view the full roster and attendance history. The migration
+enforces these permissions in Supabase; it does not enable employee self-service
+or biometric attendance.
 
 Receipts lets CEO and FINANCE issue a receipt independently, preview it,
 download a printable/shareable PDF, or open it for printing. Add the income

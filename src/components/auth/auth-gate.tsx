@@ -4,7 +4,8 @@ import { Navigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { canAccessPath, defaultPathForRole } from "@/lib/cms-access";
+import { canAccessPath } from "@/lib/cms-access";
+import { firstAccessiblePathForRole } from "@/components/cms/nav";
 import { useAuth } from "./auth-context";
 
 function AuthMessage({ title, children }: { title: string; children: ReactNode }) {
@@ -145,23 +146,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (path === "/" && !canAccessPath(state.role, path)) {
-    const defaultPath = defaultPathForRole(state.role);
-    if (defaultPath !== path && canAccessPath(state.role, defaultPath)) {
-      return <Navigate to={defaultPath} replace />;
-    }
-  }
-
   if (!canAccessPath(state.role, path)) {
-    const defaultPath = defaultPathForRole(state.role);
-    return (
-      <AuthMessage title="You don't have access to this page">
-        <p>Your {state.role} role does not include this area of the CMS.</p>
-        <a className="mt-4 inline-block font-medium text-primary underline" href={defaultPath}>
-          Go to your workspace
-        </a>
-      </AuthMessage>
-    );
+    return <Navigate to={firstAccessiblePathForRole(state.role)} replace />;
   }
 
   return children;

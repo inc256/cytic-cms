@@ -35,6 +35,7 @@ import { meta } from "@/lib/seo";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-context";
 import { canAccessPath } from "@/lib/cms-access";
+import { AttendanceDashboardPanel } from "@/components/cms/attendance-widgets";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -79,6 +80,9 @@ function Overview() {
           description="Live finance and pipeline data from Supabase."
         />
         <AnalyticsState loading={loading} error={error} onRetry={() => void refresh()} />
+        <div className="mt-6">
+          <AttendanceDashboardPanel />
+        </div>
       </>
     );
   }
@@ -165,6 +169,9 @@ function Overview() {
         <Stat label="Proposal-stage requests" value={String(pendingProposals)} />
         <Stat label="Request approval rate" value={`${conversion}%`} hint="All quote requests" />
       </StatGrid>
+      <div className="mt-6">
+        <AttendanceDashboardPanel />
+      </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Panel
           title="Income vs expenditure"

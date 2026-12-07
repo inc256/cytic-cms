@@ -4,11 +4,12 @@ import {
   Globe,
   Users,
   BookOpen,
+  Clock3,
   ContactRound,
   Settings,
   type LucideIcon,
 } from "lucide-react";
-import type { CmsRole } from "@/lib/cms-access";
+import { canAccessPath, type CmsRole } from "@/lib/cms-access";
 
 export type NavItem = { title: string; to: string; visibleTo?: CmsRole[] };
 export type NavGroup = {
@@ -93,6 +94,7 @@ export const NAV: NavGroup[] = [
       },
     ],
   },
+  { title: "Attendance", icon: Clock3, to: "/attendance" },
   { title: "Users & Permissions", num: "04", icon: Users, to: "/users" },
   { title: "Team", num: "05", icon: ContactRound, to: "/team" },
   { title: "General Settings", icon: Settings, to: "/settings" },
@@ -106,4 +108,18 @@ export function findCrumbs(path: string): string[] {
       for (const i of s.items) if (i.to === normalizedPath) return [g.title, i.title];
   }
   return [];
+}
+
+export function firstAccessiblePathForRole(role: CmsRole): string {
+  for (const group of NAV) {
+    if (group.to && canAccessPath(role, group.to)) return group.to;
+    for (const section of group.sections ?? []) {
+      for (const item of section.items) {
+        if (canAccessPath(role, item.to) && (!item.visibleTo || item.visibleTo.includes(role))) {
+          return item.to;
+        }
+      }
+    }
+  }
+  throw new Error(`No navigation route is available for the ${role} role.`);
 }
