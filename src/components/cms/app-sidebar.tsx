@@ -74,14 +74,10 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center gap-2.5 px-1 py-1.5">
-          <img
-            src="/Logo_512p.png"
-            alt="CYTIC Creatives"
-            className="size-8 shrink-0 object-contain"
-          />
+          <img src="/Logo_512p.png" alt="CYTIC CMS" className="size-8 shrink-0 object-contain" />
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
             <div className="font-display text-sm font-semibold tracking-tight text-foreground">
-              CYTIC <span className="font-normal text-muted-foreground">Creatives</span>
+              CYTIC <span className="font-normal text-muted-foreground">CMS</span>
             </div>
             <div className="truncate text-[11px] text-muted-foreground">
               Namielus Group workspace

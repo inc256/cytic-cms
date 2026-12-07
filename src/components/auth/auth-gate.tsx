@@ -46,8 +46,8 @@ function LoginScreen() {
             C
           </div>
           <div>
-            <p className="font-display text-sm font-semibold">CYTIC Creatives</p>
-            <p className="text-xs text-muted-foreground">Private workspace</p>
+            <p className="font-display text-sm font-semibold">CYTIC CMS</p>
+            <p className="text-xs text-muted-foreground">CYTIC Creatives private workspace</p>
           </div>
         </div>
         <h1 className="font-display text-2xl font-semibold tracking-tight">Sign in</h1>

@@ -121,8 +121,8 @@ Authentication → Users; then assign their CMS role from Users & Permissions
 and create a profile in Team. The migration prevents a CEO from demoting their
 own account or removing the last CEO role.
 In Team, only the existing Auth account is required to create a profile; you
-can add the name and other details later. Job title / position is selected from
-the configured CMS roles.
+can add the name and other details later. Job title / position is optional
+free text.
 
 ### Attendance
 
@@ -133,9 +133,11 @@ team profiles and the `has_cms_role` function. The CEO records check-ins and
 check-outs from Attendance; check-in and checkout times use the database clock.
 An open session continues to show the worker as at the office until the CEO
 checks them out. Each signed-in user can read only their own attendance records,
-while the CEO can view the full roster and attendance history. The migration
-enforces these permissions in Supabase; it does not enable employee self-service
-or biometric attendance.
+while the CEO can view the full roster and attendance history. DESIGNER accounts
+can also see a limited list of currently checked-in people on Designer Overview;
+they cannot read other workers' attendance history. Re-run the migration to add
+this Designer office-presence function. The migration enforces these permissions
+in Supabase; it does not enable employee self-service or biometric attendance.
 
 Receipts lets CEO and FINANCE issue a receipt independently, preview it,
 download a printable/shareable PDF, or open it for printing. Add the income

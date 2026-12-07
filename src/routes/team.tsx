@@ -42,7 +42,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getSupabaseClient } from "@/lib/supabase";
-import { CMS_ROLES, isCmsRole, type CmsRole } from "@/lib/cms-access";
+import { isCmsRole, type CmsRole } from "@/lib/cms-access";
 import { meta } from "@/lib/seo";
 import {
   deleteDigitalSignature,
@@ -625,26 +625,12 @@ function Page() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="team-title">Job title / position</Label>
-                <Select
+                <Input
+                  id="team-title"
+                  placeholder="e.g. Graphic Designer"
                   value={form.job_title}
-                  onValueChange={(jobTitle) => setForm({ ...form, job_title: jobTitle })}
-                >
-                  <SelectTrigger id="team-title">
-                    <SelectValue placeholder="Choose a CMS role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {form.job_title && !isCmsRole(form.job_title) && (
-                      <SelectItem value={form.job_title}>
-                        Existing title: {form.job_title}
-                      </SelectItem>
-                    )}
-                    {CMS_ROLES.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {role}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(event) => setForm({ ...form, job_title: event.target.value })}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="team-dob">Date of birth</Label>

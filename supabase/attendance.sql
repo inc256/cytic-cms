@@ -118,3 +118,36 @@ revoke all on function public.record_cms_attendance_check_in(uuid) from public, 
 revoke all on function public.record_cms_attendance_check_out(uuid) from public, anon, authenticated;
 grant execute on function public.record_cms_attendance_check_in(uuid) to authenticated;
 grant execute on function public.record_cms_attendance_check_out(uuid) to authenticated;
+
+create or replace function public.get_cms_office_presence()
+returns table (
+  id uuid,
+  full_name text,
+  job_title text,
+  checked_in_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.has_cms_role(array['DESIGNER']) then
+    raise exception 'Only DESIGNER accounts can view the office presence roster.';
+  end if;
+
+  return query
+  select
+    sessions.id,
+    coalesce(nullif(btrim(profiles.full_name), ''), 'Unnamed team member'),
+    nullif(btrim(profiles.job_title), ''),
+    sessions.checked_in_at
+  from public.cms_attendance_sessions as sessions
+  left join public.cms_team_profiles as profiles on profiles.user_id = sessions.user_id
+  where sessions.checked_out_at is null
+  order by sessions.checked_in_at;
+end;
+$$;
+
+revoke all on function public.get_cms_office_presence() from public, anon, authenticated;
+grant execute on function public.get_cms_office_presence() to authenticated;

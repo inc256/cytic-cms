@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { findCrumbs } from "./nav";
 
+const THEME_STORAGE_KEY = "cytic-cms-theme";
+const LEGACY_THEME_STORAGE_KEY = "wpa-theme";
+
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
@@ -20,7 +23,12 @@ export function Topbar() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("wpa-theme");
+    const savedTheme =
+      localStorage.getItem(THEME_STORAGE_KEY) ?? localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (savedTheme) {
+      localStorage.setItem(THEME_STORAGE_KEY, savedTheme);
+      localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
+    }
     const initialTheme = savedTheme === "dark" ? "dark" : "light";
     setTheme(initialTheme);
     document.documentElement.classList.toggle("dark", initialTheme === "dark");
@@ -42,7 +50,7 @@ export function Topbar() {
     const nextTheme = theme === "light" ? "dark" : "light";
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
-    localStorage.setItem("wpa-theme", nextTheme);
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
   };
 
   const installApp = async () => {
@@ -52,7 +60,7 @@ export function Topbar() {
       await installPrompt.userChoice;
     } catch (error) {
       toast.error(
-        `Could not install CYTIC CMP: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not install CYTIC CMS: ${error instanceof Error ? error.message : String(error)}`,
       );
     } finally {
       setInstallPrompt(null);
@@ -91,7 +99,7 @@ export function Topbar() {
         {installPrompt && (
           <Button variant="outline" size="sm" onClick={() => void installApp()}>
             <Download className="size-4" />
-            <span className="hidden sm:inline">Install CYTIC CMP</span>
+            <span className="hidden sm:inline">Install CYTIC CMS</span>
           </Button>
         )}
         <Button

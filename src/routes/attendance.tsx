@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth/auth-context";
+import { OfficePresencePanel } from "@/components/cms/attendance-widgets";
 import { PageHeader, Panel, Stat, StatGrid } from "@/components/cms/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -279,9 +280,11 @@ function AttendancePage() {
     );
   }
 
-  const openSession = snapshot.kind === "employee" ? snapshot.openSession : null;
-  const summary = snapshot.kind === "employee" ? summarizeAttendance(snapshot.monthSessions) : null;
-  const recentSessions = snapshot.kind === "employee" ? snapshot.recentSessions : [];
+  const employeeSnapshot =
+    snapshot.kind === "employee" ? snapshot : snapshot.kind === "designer" ? snapshot.own : null;
+  const openSession = employeeSnapshot?.openSession ?? null;
+  const summary = employeeSnapshot ? summarizeAttendance(employeeSnapshot.monthSessions) : null;
+  const recentSessions = employeeSnapshot?.recentSessions ?? [];
 
   return (
     <>
@@ -289,6 +292,11 @@ function AttendancePage() {
         title="My attendance"
         description="Your personal office status and attendance history."
       />
+      {snapshot.kind === "designer" && (
+        <div className="mb-6">
+          <OfficePresencePanel people={snapshot.officePresence} />
+        </div>
+      )}
       {error && (
         <p className="mb-4 text-sm text-destructive" role="alert">
           Attendance could not be refreshed: {error}

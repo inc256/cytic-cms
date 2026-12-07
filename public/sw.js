@@ -1,4 +1,4 @@
-const CACHE_NAME = "wpa-static-v1";
+const CACHE_NAME = "cytic-cms-static-v1";
 const PRE_CACHED_FILES = ["/manifest.webmanifest", "/Logo_192p.png", "/Logo_512p.png"];
 
 self.addEventListener("install", (event) => {
@@ -17,7 +17,11 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("wpa-static-") && key !== CACHE_NAME)
+            .filter(
+              (key) =>
+                (key.startsWith("wpa-static-") || key.startsWith("cytic-cms-static-")) &&
+                key !== CACHE_NAME,
+            )
             .map((key) => caches.delete(key)),
         ),
       )

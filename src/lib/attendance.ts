@@ -23,6 +23,19 @@ export type EmployeeAttendanceSnapshot = {
   recentSessions: AttendanceSession[];
 };
 
+export type OfficePresence = {
+  id: string;
+  full_name: string;
+  job_title: string | null;
+  checked_in_at: string;
+};
+
+export type DesignerAttendanceSnapshot = {
+  kind: "designer";
+  own: EmployeeAttendanceSnapshot;
+  officePresence: OfficePresence[];
+};
+
 export type CeoAttendanceSnapshot = {
   kind: "ceo";
   profiles: AttendanceProfile[];
@@ -31,7 +44,8 @@ export type CeoAttendanceSnapshot = {
   recentSessions: AttendanceSession[];
 };
 
-export type AttendanceSnapshot = EmployeeAttendanceSnapshot | CeoAttendanceSnapshot;
+export type AttendanceSnapshot =
+  EmployeeAttendanceSnapshot | DesignerAttendanceSnapshot | CeoAttendanceSnapshot;
 
 export type AttendanceSummary = {
   checkIns: number;
@@ -50,6 +64,10 @@ type AttendanceRpcArguments = {
 type AttendanceRpc = <Name extends keyof AttendanceRpcArguments>(
   name: Name,
   args: AttendanceRpcArguments[Name],
+) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+
+type OfficePresenceRpc = (
+  name: "get_cms_office_presence",
 ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 function isAttendanceSession(value: unknown): value is AttendanceSession {
@@ -71,6 +89,29 @@ function parseAttendanceSession(value: unknown): AttendanceSession {
     throw new Error("Supabase returned an invalid attendance record.");
   }
   return row;
+}
+
+function isOfficePresence(value: unknown): value is OfficePresence {
+  if (!value || typeof value !== "object") return false;
+  const person = value as Record<string, unknown>;
+  return (
+    typeof person["id"] === "string" &&
+    typeof person["full_name"] === "string" &&
+    (typeof person["job_title"] === "string" || person["job_title"] === null) &&
+    typeof person["checked_in_at"] === "string"
+  );
+}
+
+function parseOfficePresence(value: unknown): OfficePresence[] {
+  if (!Array.isArray(value)) {
+    throw new Error("Supabase returned an invalid office presence list.");
+  }
+  return value.map((person) => {
+    if (!isOfficePresence(person)) {
+      throw new Error("Supabase returned an invalid office presence entry.");
+    }
+    return person;
+  });
 }
 
 function monthStart(now: Date): string {
@@ -111,6 +152,23 @@ export async function fetchEmployeeAttendance(userId: string): Promise<EmployeeA
     monthSessions: (monthResult.data ?? []) as AttendanceSession[],
     recentSessions: (recentResult.data ?? []) as AttendanceSession[],
   };
+}
+
+export async function fetchDesignerAttendance(userId: string): Promise<DesignerAttendanceSnapshot> {
+  const [own, officePresence] = await Promise.all([
+    fetchEmployeeAttendance(userId),
+    fetchDesignerOfficePresence(),
+  ]);
+  return { kind: "designer", own, officePresence };
+}
+
+async function fetchDesignerOfficePresence(): Promise<OfficePresence[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const rpc = supabase.rpc.bind(supabase) as unknown as OfficePresenceRpc;
+  const { data, error } = await rpc("get_cms_office_presence");
+  if (error) throw new Error(error.message);
+  return parseOfficePresence(data);
 }
 
 export async function fetchCeoAttendance(): Promise<CeoAttendanceSnapshot> {

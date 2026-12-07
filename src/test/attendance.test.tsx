@@ -1,5 +1,7 @@
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { OfficePresencePanel } from "@/components/cms/attendance-widgets";
 import { summarizeAttendance, type AttendanceSession } from "@/lib/attendance";
 
 function session(id: string, checkedIn: Date, checkedOut: Date | null): AttendanceSession {
@@ -13,7 +15,7 @@ function session(id: string, checkedIn: Date, checkedOut: Date | null): Attendan
   };
 }
 
-describe("attendance summaries", () => {
+describe("attendance", () => {
   it("counts unique days and includes the elapsed time of an open session", () => {
     const now = new Date(2026, 11, 5, 15);
     const summary = summarizeAttendance(
@@ -36,5 +38,30 @@ describe("attendance summaries", () => {
     );
 
     expect(summary.hoursRecorded).toBe(0);
+  });
+
+  it("shows names and positions in the live office presence panel", () => {
+    render(
+      <OfficePresencePanel
+        people={[
+          {
+            id: "session-1",
+            full_name: "Alex Designer",
+            job_title: "Graphic Designer",
+            checked_in_at: "2026-12-07T08:30:00.000Z",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Who's at the office")).toBeInTheDocument();
+    expect(screen.getByText("Alex Designer")).toBeInTheDocument();
+    expect(screen.getByText("Graphic Designer")).toBeInTheDocument();
+  });
+
+  it("shows an empty state when nobody is currently at the office", () => {
+    render(<OfficePresencePanel people={[]} />);
+
+    expect(screen.getByText("No one is currently checked in.")).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "CYTIC CMP — CYTIC Creatives CMS",
-  "short_name": "CYTIC CMP",
+  "name": "CYTIC CMS — CYTIC Creatives",
+  "short_name": "CYTIC CMS",
   "description": "CYTIC Creatives business and website management workspace.",
   "start_url": "/",
   "scope": "/",
