@@ -6,6 +6,7 @@ import {
   BookOpen,
   Clock3,
   ContactRound,
+  CalendarDays,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -94,6 +95,7 @@ export const NAV: NavGroup[] = [
       },
     ],
   },
+  { title: "Timetable", icon: CalendarDays, to: "/timetable" },
   { title: "Attendance", icon: Clock3, to: "/attendance" },
   { title: "Users & Permissions", num: "04", icon: Users, to: "/users" },
   { title: "Team", num: "05", icon: ContactRound, to: "/team" },

@@ -95,6 +95,10 @@ be rerunnable, but confirm their comments and your current schema before
 changing a production database. Never paste the service-role key into SQL
 examples or browser code.
 
+The CMS timetable and device push-subscription tables are private, internal
+workspace data. They are intentionally not part of the public website
+migration/query examples and must not be exposed through the landing site.
+
 ### What the SQL exposes publicly
 
 With RLS enabled, the anon role can read:

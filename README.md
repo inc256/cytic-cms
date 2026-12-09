@@ -139,6 +139,42 @@ they cannot read other workers' attendance history. Re-run the migration to add
 this Designer office-presence function. The migration enforces these permissions
 in Supabase; it does not enable employee self-service or biometric attendance.
 
+### Team timetable and push reminders
+
+Run [`supabase/timetable.sql`](./supabase/timetable.sql) after
+[`supabase/rbac.sql`](./supabase/rbac.sql). The CEO can create, pin, unpin, and
+delete dated activities. Signed-in team members can view pinned activities on
+the Timetable page, their dashboard, and Designer Overview. Dates and daily
+reminders use Africa/Kampala time; push reminders are scheduled for the start
+of each activity date. Browser notifications require an opt-in subscription on
+each device.
+
+To deliver reminders while the app is closed, generate a VAPID key pair and
+set `VITE_WEB_PUSH_PUBLIC_KEY` in the CMS build environment. Set the private
+VAPID key, public key, subject (for example `mailto:admin@example.com`), and a
+unique random `TIMETABLE_CRON_SECRET` as Supabase Edge Function secrets. Keep
+the private key and cron secret out of browser configuration and Git. Deploy
+the function secrets and deploy with:
+
+```sh
+npx --yes web-push generate-vapid-keys
+supabase secrets set VAPID_PUBLIC_KEY=YOUR_VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY=YOUR_VAPID_PRIVATE_KEY VAPID_SUBJECT=mailto:admin@example.com TIMETABLE_CRON_SECRET=YOUR_RANDOM_SECRET
+supabase functions deploy timetable-reminders --no-verify-jwt
+```
+
+Also set the VAPID public key as `VITE_WEB_PUSH_PUBLIC_KEY` in the frontend
+build environment and rebuild the CMS.
+
+In Supabase Vault, create secrets named `cms_timetable_project_url` (the
+project URL) and `cms_timetable_cron_secret` (the same value as
+`TIMETABLE_CRON_SECRET`). Then run
+[`supabase/timetable-scheduler.sql`](./supabase/timetable-scheduler.sql) to
+schedule a minute-by-minute call to the function. The scheduler claims due
+events safely and retries failed deliveries; expired device subscriptions are
+removed automatically. Until these setup steps are complete, timetable
+activities remain viewable in the app, but background push delivery is not
+available.
+
 Receipts lets CEO and FINANCE issue a receipt independently, preview it,
 download a printable/shareable PDF, or open it for printing. Add the income
 separately in Income & Expenditure.

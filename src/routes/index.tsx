@@ -36,6 +36,7 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-context";
 import { canAccessPath } from "@/lib/cms-access";
 import { AttendanceDashboardPanel } from "@/components/cms/attendance-widgets";
+import { TimetableDashboardPanel } from "@/components/cms/timetable-widgets";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -82,6 +83,9 @@ function Overview() {
         <AnalyticsState loading={loading} error={error} onRetry={() => void refresh()} />
         <div className="mt-6">
           <AttendanceDashboardPanel />
+        </div>
+        <div className="mt-6">
+          <TimetableDashboardPanel />
         </div>
       </>
     );
@@ -171,6 +175,9 @@ function Overview() {
       </StatGrid>
       <div className="mt-6">
         <AttendanceDashboardPanel />
+      </div>
+      <div className="mt-6">
+        <TimetableDashboardPanel />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Panel

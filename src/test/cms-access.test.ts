@@ -40,6 +40,13 @@ describe("CMS role access", () => {
     }
   });
 
+  it("allows all signed-in roles to view the team timetable", () => {
+    for (const role of CMS_ROLES) {
+      expect(canAccessPath(role, "/timetable")).toBe(true);
+    }
+    expect(canAccessPath(null, "/timetable")).toBe(false);
+  });
+
   it("normalizes Designer Workspace navigation routes with a trailing slash", () => {
     expect(findCrumbs("/designer-workspace/")).toEqual(["Designer Workspace", "Designer Overview"]);
   });

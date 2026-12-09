@@ -17,6 +17,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { AnalyticsState } from "@/components/cms/analytics-state";
 import { PageHeader, Panel } from "@/components/cms/primitives";
 import { AttendanceDashboardPanel } from "@/components/cms/attendance-widgets";
+import { TimetableDashboardPanel } from "@/components/cms/timetable-widgets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -292,6 +293,9 @@ export function DesignerWorkspaceOverview() {
       />
       <div className="mb-6">
         <AttendanceDashboardPanel />
+      </div>
+      <div className="mb-6">
+        <TimetableDashboardPanel />
       </div>
       <State loading={loading} error={error} retry={() => void load()} />
       {!loading && !error && (

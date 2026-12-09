@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AttendanceRouteImport } from './routes/attendance'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as AnalyticsFinanceRouteImport } from './routes/analytics.finance'
 import { Route as AnalyticsGoalsRouteImport } from './routes/analytics.goals'
@@ -57,6 +58,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimetableRoute = TimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsersRoute = UsersRouteImport.update({
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AttendanceRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
+  '/timetable': typeof TimetableRoute
   '/users': typeof UsersRoute
   '/analytics/finance': typeof AnalyticsFinanceRoute
   '/analytics/goals': typeof AnalyticsGoalsRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AttendanceRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
+  '/timetable': typeof TimetableRoute
   '/users': typeof UsersRoute
   '/analytics/finance': typeof AnalyticsFinanceRoute
   '/analytics/goals': typeof AnalyticsGoalsRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/attendance': typeof AttendanceRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
+  '/timetable': typeof TimetableRoute
   '/users': typeof UsersRoute
   '/analytics/finance': typeof AnalyticsFinanceRoute
   '/analytics/goals': typeof AnalyticsGoalsRoute
@@ -294,6 +303,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/settings'
     | '/team'
+    | '/timetable'
     | '/users'
     | '/analytics/finance'
     | '/analytics/goals'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/settings'
     | '/team'
+    | '/timetable'
     | '/users'
     | '/analytics/finance'
     | '/analytics/goals'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/settings'
     | '/team'
+    | '/timetable'
     | '/users'
     | '/analytics/finance'
     | '/analytics/goals'
@@ -388,6 +400,7 @@ export interface RootRouteChildren {
   AttendanceRoute: typeof AttendanceRoute
   SettingsRoute: typeof SettingsRoute
   TeamRoute: typeof TeamRoute
+  TimetableRoute: typeof TimetableRoute
   UsersRoute: typeof UsersRoute
   AnalyticsFinanceRoute: typeof AnalyticsFinanceRoute
   AnalyticsGoalsRoute: typeof AnalyticsGoalsRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timetable': {
+      id: '/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof TimetableRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/users': {
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   AttendanceRoute: AttendanceRoute,
   SettingsRoute: SettingsRoute,
   TeamRoute: TeamRoute,
+  TimetableRoute: TimetableRoute,
   UsersRoute: UsersRoute,
   AnalyticsFinanceRoute: AnalyticsFinanceRoute,
   AnalyticsGoalsRoute: AnalyticsGoalsRoute,

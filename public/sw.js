@@ -51,3 +51,33 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+self.addEventListener("push", (event) => {
+  const payload = event.data ? event.data.json() : {};
+  event.waitUntil(
+    self.registration.showNotification(payload.title || "CYTIC CMS", {
+      body: payload.body || "A team activity is scheduled for today.",
+      icon: "/Logo_192p.png",
+      badge: "/Logo_192p.png",
+      tag: payload.tag || "cytic-cms-timetable",
+      data: payload.data || { url: "/timetable" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const requestedUrl = event.notification.data?.url || "/timetable";
+  const targetUrl = new URL(requestedUrl, self.location.origin);
+  if (targetUrl.origin !== self.location.origin) return;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const existing = clients.find((client) => "focus" in client);
+      if (existing) {
+        return existing.navigate(targetUrl.href).then(() => existing.focus());
+      }
+      return self.clients.openWindow(targetUrl.href);
+    }),
+  );
+});
