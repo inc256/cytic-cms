@@ -7,6 +7,7 @@ import {
   Clock3,
   ContactRound,
   CalendarDays,
+  Bell,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -40,9 +41,6 @@ export const NAV: NavGroup[] = [
             to: "/website/inquiries",
             visibleTo: ["CEO", "FINANCE", "PARTNER", "SECRETARY"],
           },
-          { title: "Receipts & Transactions", to: "/analytics/receipts" },
-          { title: "Service Analytics", to: "/analytics/services" },
-          { title: "Business Trends", to: "/analytics/trends" },
           { title: "Goals & Reports", to: "/analytics/goals" },
         ],
       },
@@ -83,14 +81,8 @@ export const NAV: NavGroup[] = [
       {
         items: [
           { title: "Designer Overview", to: "/designer-workspace" },
-          { title: "Palette Creator", to: "/designer-workspace/palette-creator" },
-          { title: "Guidelines & Handbook", to: "/designer-workspace/guidelines" },
-          { title: "Work Procedures", to: "/designer-workspace/procedures" },
           { title: "Rules & Policies", to: "/designer-workspace/policies" },
-          { title: "Quality Checklist", to: "/designer-workspace/checklist" },
           { title: "Resources & Templates", to: "/designer-workspace/resources" },
-          { title: "Learning & Development", to: "/designer-workspace/learning" },
-          { title: "Notices & Updates", to: "/designer-workspace/notices" },
         ],
       },
     ],
@@ -100,6 +92,7 @@ export const NAV: NavGroup[] = [
   { title: "Users & Permissions", num: "04", icon: Users, to: "/users" },
   { title: "Team", num: "05", icon: ContactRound, to: "/team" },
   { title: "General Settings", icon: Settings, to: "/settings" },
+  { title: "Notifications", icon: Bell, to: "/notifications" },
 ];
 
 export function findCrumbs(path: string): string[] {

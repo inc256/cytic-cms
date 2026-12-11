@@ -20,7 +20,15 @@ describe("App routing", () => {
 
     const matches = router.matchRoutes("/analytics/projects");
 
-    expect(matches.at(-1)?.routeId).toBe("/analytics/projects");
+    expect(matches.at(-1)?.routeId).toBe("/analytics/projects/");
+  });
+
+  it("matches project details as a child of the Projects page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/analytics/projects/project-id");
+
+    expect(matches.at(-1)?.routeId).toBe("/analytics/projects/$projectId");
   });
 
   it("matches the independent General Settings page", () => {

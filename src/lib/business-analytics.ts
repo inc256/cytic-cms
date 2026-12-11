@@ -31,6 +31,30 @@ export type FinancialTransaction = {
   created_at: string;
 };
 
+export type ProjectQuotation = {
+  id: string;
+  project_id: string | null;
+  proposal_code: string;
+  client: string;
+  title: string;
+  status: "Draft" | "Sent" | "Accepted" | "Declined";
+  value: number;
+};
+
+export type ProjectInvoice = {
+  id: string;
+  project_id: string | null;
+  invoice_number: string;
+  client: string;
+  status: "Draft" | "Sent" | "Paid";
+  total: number;
+};
+
+export type BusinessProjectUpdate = Pick<
+  BusinessProject,
+  "name" | "client_name" | "service_category" | "status"
+>;
+
 export type BusinessGoal = {
   id: string;
   name: string;
@@ -52,6 +76,8 @@ export type QuoteRequest = {
 export type AnalyticsData = {
   projects: BusinessProject[];
   transactions: FinancialTransaction[];
+  quotations: ProjectQuotation[];
+  invoices: ProjectInvoice[];
   goals: BusinessGoal[];
   quotes: QuoteRequest[];
 };
@@ -271,16 +297,28 @@ export function getProjectFinancials(data: AnalyticsData) {
     const projectTransactions = data.transactions.filter(
       (transaction) => transaction.project_id === project.id,
     );
-    const received =
-      sumTransactions(projectTransactions, "income") -
-      sumTransactions(projectTransactions, "refund");
+    const projectQuotations = data.quotations.filter(
+      (quotation) => quotation.project_id === project.id,
+    );
+    const paidInvoices = data.invoices.filter(
+      (invoice) => invoice.project_id === project.id && invoice.status === "Paid",
+    );
+    const contractValue = projectQuotations.reduce(
+      (total, quotation) => total + Number(quotation.value),
+      0,
+    );
+    const received = paidInvoices.length
+      ? paidInvoices.reduce((total, invoice) => total + Number(invoice.total), 0)
+      : sumTransactions(projectTransactions, "income") -
+        sumTransactions(projectTransactions, "refund");
     const cost = sumTransactions(projectTransactions, "expense");
     return {
       ...project,
+      contract_value: contractValue,
       received,
       cost,
       margin: received ? Math.round(((received - cost) / received) * 100) : 0,
-      outstanding: Math.max(0, Number(project.contract_value) - Math.max(0, received)),
+      outstanding: Math.max(0, contractValue - Math.max(0, received)),
     };
   });
 }
@@ -402,24 +440,65 @@ export async function fetchBusinessAnalytics(): Promise<AnalyticsData> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error("Supabase is not configured.");
 
-  const [projectsResult, transactionsResult, goalsResult, quotesResult] = await Promise.all([
+  const [
+    projectsResult,
+    transactionsResult,
+    quotationsResult,
+    invoicesResult,
+    goalsResult,
+    quotesResult,
+  ] = await Promise.all([
     supabase.from("cms_projects").select("*").order("created_at", { ascending: false }),
     supabase
       .from("cms_financial_transactions")
       .select("*")
       .order("transaction_date", { ascending: false }),
+    supabase.from("cms_proposals").select("id,project_id,proposal_code,client,title,status,value"),
+    supabase.from("cms_invoices").select("id,project_id,invoice_number,client,status,total"),
     supabase.from("cms_business_goals").select("*").order("period_start", { ascending: false }),
     supabase.rpc("get_cms_analytics_quote_requests"),
   ]);
 
   const error =
-    projectsResult.error ?? transactionsResult.error ?? goalsResult.error ?? quotesResult.error;
+    projectsResult.error ??
+    transactionsResult.error ??
+    quotationsResult.error ??
+    invoicesResult.error ??
+    goalsResult.error ??
+    quotesResult.error;
   if (error) throw new Error(error.message);
 
   return {
     projects: (projectsResult.data ?? []) as BusinessProject[],
     transactions: (transactionsResult.data ?? []) as FinancialTransaction[],
+    quotations: (quotationsResult.data ?? []) as ProjectQuotation[],
+    invoices: (invoicesResult.data ?? []) as ProjectInvoice[],
     goals: (goalsResult.data ?? []) as BusinessGoal[],
     quotes: (quotesResult.data ?? []) as QuoteRequest[],
   };
+}
+
+export async function updateBusinessProject(
+  projectId: string,
+  project: BusinessProjectUpdate,
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.from("cms_projects").update(project).eq("id", projectId);
+  if (result.error) throw new Error(result.error.message);
+}
+
+export async function saveProjectDocumentLinks(
+  projectId: string,
+  quotationIds: string[],
+  invoiceIds: string[],
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.rpc("set_cms_project_documents", {
+    project_uuid: projectId,
+    quotation_uuids: quotationIds,
+    invoice_uuids: invoiceIds,
+  });
+  if (result.error) throw new Error(result.error.message);
 }

@@ -78,11 +78,24 @@ describe("CMS role access", () => {
     expect(canAccessPath("CONTENT EDITOR", "/website/inquiries")).toBe(true);
   });
 
-  it("keeps Receipts & Transactions under Business Analytics", () => {
-    expect(findCrumbs("/analytics/receipts")).toEqual([
-      "Business Analytics",
-      "Receipts & Transactions",
-    ]);
+  it("removes the selected analytics tabs and adds a site-wide Notifications tab", () => {
+    for (const path of [
+      "/analytics/receipts",
+      "/analytics/services",
+      "/analytics/trends",
+      "/designer-workspace/palette-creator",
+      "/designer-workspace/procedures",
+      "/designer-workspace/guidelines",
+      "/designer-workspace/checklist",
+      "/designer-workspace/learning",
+      "/designer-workspace/notices",
+    ]) {
+      expect(findCrumbs(path)).toEqual([]);
+    }
+    expect(findCrumbs("/notifications")).toEqual(["Notifications"]);
+    for (const role of CMS_ROLES) {
+      expect(canAccessPath(role, "/notifications")).toBe(true);
+    }
     expect(canAccessPath("CEO", "/analytics/receipts")).toBe(true);
     expect(canAccessPath("FINANCE", "/analytics/receipts")).toBe(true);
     expect(canAccessPath("SECRETARY", "/analytics/receipts")).toBe(true);
@@ -146,20 +159,25 @@ describe("CMS role access", () => {
   it("limits Designer Workspace management to CEO and content editor and gives designers reader access", () => {
     for (const path of [
       "/designer-workspace",
-      "/designer-workspace/palette-creator",
-      "/designer-workspace/guidelines",
-      "/designer-workspace/procedures",
       "/designer-workspace/policies",
-      "/designer-workspace/checklist",
       "/designer-workspace/resources",
-      "/designer-workspace/learning",
-      "/designer-workspace/notices",
     ]) {
       expect(canAccessPath("CEO", path)).toBe(true);
       expect(canAccessPath("CONTENT EDITOR", path)).toBe(true);
       expect(canAccessPath("DESIGNER", path)).toBe(true);
       expect(canAccessPath("FINANCE", path)).toBe(false);
       expect(canAccessPath("PARTNER", path)).toBe(false);
+    }
+    for (const path of [
+      "/designer-workspace/palette-creator",
+      "/designer-workspace/guidelines",
+      "/designer-workspace/procedures",
+      "/designer-workspace/checklist",
+      "/designer-workspace/learning",
+      "/designer-workspace/notices",
+    ]) {
+      expect(canAccessPath("CONTENT EDITOR", path)).toBe(false);
+      expect(canAccessPath("DESIGNER", path)).toBe(false);
     }
   });
 

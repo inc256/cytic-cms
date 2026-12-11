@@ -51,9 +51,9 @@ function Page() {
         description="Expressed service interest comes from submitted quote requests; revenue comes only from recorded payments."
       />
       <Panel title="Performance by service" flush>
-        <div className="overflow-x-auto">
+        <div className="cms-data-table overflow-x-auto">
           {sorted.length ? (
-            <table className="w-full min-w-[850px] text-sm">
+            <table className="cms-data-table__table w-full min-w-[850px] text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
                   <th className="px-5 py-2.5 text-left font-medium">Service</th>
@@ -72,21 +72,37 @@ function Page() {
                   <th className="px-5 py-2.5 text-right font-medium">Quote conversion</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {sorted.map((row) => (
                   <tr key={row.service} className="hover:bg-muted/40">
-                    <td className="px-5 py-3 font-medium">{row.service}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">{row.inquiries}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">{row.quotes}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">{row.accepted}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">{row.completed}</td>
-                    <td className="px-5 py-3 text-right tabular-nums">
+                    <td data-label="Service" data-primary className="px-5 py-3 font-medium">
+                      {row.service}
+                    </td>
+                    <td data-label="Inquiries" className="px-5 py-3 text-right tabular-nums">
+                      {row.inquiries}
+                    </td>
+                    <td data-label="Quotes requested" className="px-5 py-3 text-right tabular-nums">
+                      {row.quotes}
+                    </td>
+                    <td data-label="Accepted" className="px-5 py-3 text-right tabular-nums">
+                      {row.accepted}
+                    </td>
+                    <td data-label="Completed" className="px-5 py-3 text-right tabular-nums">
+                      {row.completed}
+                    </td>
+                    <td data-label="Revenue received" className="px-5 py-3 text-right tabular-nums">
                       {formatMoney(row.revenue)}
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums">
+                    <td
+                      data-label="Avg. completed value"
+                      className="px-5 py-3 text-right tabular-nums"
+                    >
                       {formatMoney(row.averageValue)}
                     </td>
-                    <td className="px-5 py-3 text-right tabular-nums font-medium text-primary">
+                    <td
+                      data-label="Quote conversion"
+                      className="px-5 py-3 text-right tabular-nums font-medium text-primary"
+                    >
                       {row.conversion}%
                     </td>
                   </tr>

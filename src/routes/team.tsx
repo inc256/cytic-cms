@@ -506,7 +506,7 @@ function Page() {
                 const displayName = profileDisplayName(profile, user);
                 return (
                   <TableRow key={profile.user_id}>
-                    <TableCell>
+                    <TableCell data-label="Team member" data-primary>
                       <div className="flex items-center gap-3">
                         <Avatar className="size-9">
                           <AvatarImage src={profile.profile_image_url} alt="" />
@@ -524,14 +524,16 @@ function Page() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>{user?.email ?? "Account unavailable"}</TableCell>
-                    <TableCell>{user?.role ?? "Unassigned"}</TableCell>
-                    <TableCell>{profile.job_title || "—"}</TableCell>
-                    <TableCell>{profile.employment_status}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Login account">
+                      {user?.email ?? "Account unavailable"}
+                    </TableCell>
+                    <TableCell data-label="Role">{user?.role ?? "Unassigned"}</TableCell>
+                    <TableCell data-label="Job title">{profile.job_title || "—"}</TableCell>
+                    <TableCell data-label="Status">{profile.employment_status}</TableCell>
+                    <TableCell data-label="Signature">
                       {profile.digital_signature_path ? "Available" : "Not set"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="ID document">
                       {profile.id_document_url ? (
                         <a
                           className="text-primary underline"
@@ -547,7 +549,7 @@ function Page() {
                         "—"
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Actions">
                       <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"

@@ -77,6 +77,18 @@ const sample: AnalyticsData = {
       created_at: "2026-01-13T12:00:00Z",
     },
   ],
+  quotations: [
+    {
+      id: "quote-contract",
+      project_id: "project-1",
+      proposal_code: "QTN-BASE",
+      client: "Client",
+      title: "Website",
+      status: "Accepted",
+      value: 1000,
+    },
+  ],
+  invoices: [],
   goals: [],
   quotes: [
     {
@@ -154,6 +166,82 @@ describe("business analytics calculations", () => {
       created_at: "2026-01-01T00:00:00Z",
     };
     expect(getGoalActual(goal, sample)).toBe(700);
+  });
+
+  it("uses zero contract value when a project has no related quotation", () => {
+    const dataWithoutQuotation: AnalyticsData = { ...sample, quotations: [] };
+    expect(getProjectFinancials(dataWithoutQuotation)[0]).toMatchObject({
+      contract_value: 0,
+      outstanding: 0,
+    });
+  });
+
+  it("uses all linked quotations and paid invoices for project totals", () => {
+    const linkedData: AnalyticsData = {
+      ...sample,
+      quotations: [
+        {
+          id: "quote-1",
+          project_id: "project-1",
+          proposal_code: "QTN-1",
+          client: "Client",
+          title: "Website",
+          status: "Accepted",
+          value: 1200,
+        },
+        {
+          id: "quote-2",
+          project_id: "project-1",
+          proposal_code: "QTN-2",
+          client: "Client",
+          title: "Branding",
+          status: "Accepted",
+          value: 300,
+        },
+        {
+          id: "quote-3",
+          project_id: "project-1",
+          proposal_code: "QTN-3",
+          client: "Client",
+          title: "Old scope",
+          status: "Declined",
+          value: 500,
+        },
+      ],
+      invoices: [
+        {
+          id: "invoice-1",
+          project_id: "project-1",
+          invoice_number: "INV-1",
+          client: "Client",
+          status: "Paid",
+          total: 700,
+        },
+        {
+          id: "invoice-2",
+          project_id: "project-1",
+          invoice_number: "INV-2",
+          client: "Client",
+          status: "Paid",
+          total: 200,
+        },
+        {
+          id: "invoice-3",
+          project_id: "project-1",
+          invoice_number: "INV-3",
+          client: "Client",
+          status: "Sent",
+          total: 400,
+        },
+      ],
+    };
+
+    expect(getProjectFinancials(linkedData)[0]).toMatchObject({
+      contract_value: 2000,
+      received: 900,
+      cost: 200,
+      outstanding: 1100,
+    });
   });
 
   it("returns an explicit zero-baseline percentage state", () => {

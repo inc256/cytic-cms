@@ -21,6 +21,7 @@ export function canAccessPath(role: CmsRole | null, path: string): boolean {
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;
   if (normalizedPath === "/timetable") return true;
   if (normalizedPath === "/attendance") return true;
+  if (normalizedPath === "/notifications") return true;
   if (normalizedPath === "/analytics/invoices") return role === "FINANCE";
   if (normalizedPath === "/website/proposals") {
     return role === "FINANCE" || role === "SECRETARY";
@@ -39,14 +40,8 @@ export function canAccessPath(role: CmsRole | null, path: string): boolean {
   ].includes(normalizedPath);
   const designerWorkspace = [
     "/designer-workspace",
-    "/designer-workspace/palette-creator",
-    "/designer-workspace/guidelines",
-    "/designer-workspace/procedures",
     "/designer-workspace/policies",
-    "/designer-workspace/checklist",
     "/designer-workspace/resources",
-    "/designer-workspace/learning",
-    "/designer-workspace/notices",
   ].includes(normalizedPath);
 
   switch (role) {

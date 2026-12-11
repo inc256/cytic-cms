@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AttendanceRouteImport } from './routes/attendance'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TimetableRouteImport } from './routes/timetable'
@@ -39,6 +40,8 @@ import { Route as WebsiteProposalsRouteImport } from './routes/website.proposals
 import { Route as WebsiteQuoteRouteImport } from './routes/website.quote'
 import { Route as WebsiteServicesRouteImport } from './routes/website.services'
 import { Route as WebsiteSettingsRouteImport } from './routes/website.settings'
+import { Route as AnalyticsProjectsIndexRouteImport } from './routes/analytics.projects.index'
+import { Route as AnalyticsProjectsProjectIdRouteImport } from './routes/analytics.projects.$projectId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,6 +51,11 @@ const IndexRoute = IndexRouteImport.update({
 const AttendanceRoute = AttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -198,10 +206,22 @@ const WebsiteSettingsRoute = WebsiteSettingsRouteImport.update({
   path: '/website/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AnalyticsProjectsIndexRoute = AnalyticsProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AnalyticsProjectsRoute,
+} as any)
+const AnalyticsProjectsProjectIdRoute =
+  AnalyticsProjectsProjectIdRouteImport.update({
+    id: '/$projectId',
+    path: '/$projectId',
+    getParentRoute: () => AnalyticsProjectsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/attendance': typeof AttendanceRoute
+  '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
   '/timetable': typeof TimetableRoute
@@ -210,7 +230,7 @@ export interface FileRoutesByFullPath {
   '/analytics/goals': typeof AnalyticsGoalsRoute
   '/analytics/invoices': typeof AnalyticsInvoicesRoute
   '/analytics/performance': typeof AnalyticsPerformanceRoute
-  '/analytics/projects': typeof AnalyticsProjectsRoute
+  '/analytics/projects': typeof AnalyticsProjectsRouteWithChildren
   '/analytics/receipts': typeof AnalyticsReceiptsRoute
   '/analytics/services': typeof AnalyticsServicesRoute
   '/analytics/trends': typeof AnalyticsTrendsRoute
@@ -230,10 +250,13 @@ export interface FileRoutesByFullPath {
   '/website/services': typeof WebsiteServicesRoute
   '/website/settings': typeof WebsiteSettingsRoute
   '/designer-workspace/': typeof DesignerWorkspaceIndexRoute
+  '/analytics/projects/$projectId': typeof AnalyticsProjectsProjectIdRoute
+  '/analytics/projects/': typeof AnalyticsProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/attendance': typeof AttendanceRoute
+  '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
   '/timetable': typeof TimetableRoute
@@ -242,7 +265,6 @@ export interface FileRoutesByTo {
   '/analytics/goals': typeof AnalyticsGoalsRoute
   '/analytics/invoices': typeof AnalyticsInvoicesRoute
   '/analytics/performance': typeof AnalyticsPerformanceRoute
-  '/analytics/projects': typeof AnalyticsProjectsRoute
   '/analytics/receipts': typeof AnalyticsReceiptsRoute
   '/analytics/services': typeof AnalyticsServicesRoute
   '/analytics/trends': typeof AnalyticsTrendsRoute
@@ -262,11 +284,14 @@ export interface FileRoutesByTo {
   '/website/services': typeof WebsiteServicesRoute
   '/website/settings': typeof WebsiteSettingsRoute
   '/designer-workspace': typeof DesignerWorkspaceIndexRoute
+  '/analytics/projects/$projectId': typeof AnalyticsProjectsProjectIdRoute
+  '/analytics/projects': typeof AnalyticsProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/attendance': typeof AttendanceRoute
+  '/notifications': typeof NotificationsRoute
   '/settings': typeof SettingsRoute
   '/team': typeof TeamRoute
   '/timetable': typeof TimetableRoute
@@ -275,7 +300,7 @@ export interface FileRoutesById {
   '/analytics/goals': typeof AnalyticsGoalsRoute
   '/analytics/invoices': typeof AnalyticsInvoicesRoute
   '/analytics/performance': typeof AnalyticsPerformanceRoute
-  '/analytics/projects': typeof AnalyticsProjectsRoute
+  '/analytics/projects': typeof AnalyticsProjectsRouteWithChildren
   '/analytics/receipts': typeof AnalyticsReceiptsRoute
   '/analytics/services': typeof AnalyticsServicesRoute
   '/analytics/trends': typeof AnalyticsTrendsRoute
@@ -295,12 +320,15 @@ export interface FileRoutesById {
   '/website/services': typeof WebsiteServicesRoute
   '/website/settings': typeof WebsiteSettingsRoute
   '/designer-workspace/': typeof DesignerWorkspaceIndexRoute
+  '/analytics/projects/$projectId': typeof AnalyticsProjectsProjectIdRoute
+  '/analytics/projects/': typeof AnalyticsProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/attendance'
+    | '/notifications'
     | '/settings'
     | '/team'
     | '/timetable'
@@ -329,10 +357,13 @@ export interface FileRouteTypes {
     | '/website/services'
     | '/website/settings'
     | '/designer-workspace/'
+    | '/analytics/projects/$projectId'
+    | '/analytics/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/attendance'
+    | '/notifications'
     | '/settings'
     | '/team'
     | '/timetable'
@@ -341,7 +372,6 @@ export interface FileRouteTypes {
     | '/analytics/goals'
     | '/analytics/invoices'
     | '/analytics/performance'
-    | '/analytics/projects'
     | '/analytics/receipts'
     | '/analytics/services'
     | '/analytics/trends'
@@ -361,10 +391,13 @@ export interface FileRouteTypes {
     | '/website/services'
     | '/website/settings'
     | '/designer-workspace'
+    | '/analytics/projects/$projectId'
+    | '/analytics/projects'
   id:
     | '__root__'
     | '/'
     | '/attendance'
+    | '/notifications'
     | '/settings'
     | '/team'
     | '/timetable'
@@ -393,11 +426,14 @@ export interface FileRouteTypes {
     | '/website/services'
     | '/website/settings'
     | '/designer-workspace/'
+    | '/analytics/projects/$projectId'
+    | '/analytics/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AttendanceRoute: typeof AttendanceRoute
+  NotificationsRoute: typeof NotificationsRoute
   SettingsRoute: typeof SettingsRoute
   TeamRoute: typeof TeamRoute
   TimetableRoute: typeof TimetableRoute
@@ -406,7 +442,7 @@ export interface RootRouteChildren {
   AnalyticsGoalsRoute: typeof AnalyticsGoalsRoute
   AnalyticsInvoicesRoute: typeof AnalyticsInvoicesRoute
   AnalyticsPerformanceRoute: typeof AnalyticsPerformanceRoute
-  AnalyticsProjectsRoute: typeof AnalyticsProjectsRoute
+  AnalyticsProjectsRoute: typeof AnalyticsProjectsRouteWithChildren
   AnalyticsReceiptsRoute: typeof AnalyticsReceiptsRoute
   AnalyticsServicesRoute: typeof AnalyticsServicesRoute
   AnalyticsTrendsRoute: typeof AnalyticsTrendsRoute
@@ -442,6 +478,13 @@ declare module '@tanstack/react-router' {
       path: '/attendance'
       fullPath: '/attendance'
       preLoaderRoute: typeof AttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -640,12 +683,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebsiteSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/analytics/projects/': {
+      id: '/analytics/projects/'
+      path: '/'
+      fullPath: '/analytics/projects/'
+      preLoaderRoute: typeof AnalyticsProjectsIndexRouteImport
+      parentRoute: typeof AnalyticsProjectsRoute
+    }
+    '/analytics/projects/$projectId': {
+      id: '/analytics/projects/$projectId'
+      path: '/$projectId'
+      fullPath: '/analytics/projects/$projectId'
+      preLoaderRoute: typeof AnalyticsProjectsProjectIdRouteImport
+      parentRoute: typeof AnalyticsProjectsRoute
+    }
   }
 }
+
+interface AnalyticsProjectsRouteChildren {
+  AnalyticsProjectsProjectIdRoute: typeof AnalyticsProjectsProjectIdRoute
+  AnalyticsProjectsIndexRoute: typeof AnalyticsProjectsIndexRoute
+}
+
+const AnalyticsProjectsRouteChildren: AnalyticsProjectsRouteChildren = {
+  AnalyticsProjectsProjectIdRoute: AnalyticsProjectsProjectIdRoute,
+  AnalyticsProjectsIndexRoute: AnalyticsProjectsIndexRoute,
+}
+
+const AnalyticsProjectsRouteWithChildren =
+  AnalyticsProjectsRoute._addFileChildren(AnalyticsProjectsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AttendanceRoute: AttendanceRoute,
+  NotificationsRoute: NotificationsRoute,
   SettingsRoute: SettingsRoute,
   TeamRoute: TeamRoute,
   TimetableRoute: TimetableRoute,
@@ -654,7 +725,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsGoalsRoute: AnalyticsGoalsRoute,
   AnalyticsInvoicesRoute: AnalyticsInvoicesRoute,
   AnalyticsPerformanceRoute: AnalyticsPerformanceRoute,
-  AnalyticsProjectsRoute: AnalyticsProjectsRoute,
+  AnalyticsProjectsRoute: AnalyticsProjectsRouteWithChildren,
   AnalyticsReceiptsRoute: AnalyticsReceiptsRoute,
   AnalyticsServicesRoute: AnalyticsServicesRoute,
   AnalyticsTrendsRoute: AnalyticsTrendsRoute,

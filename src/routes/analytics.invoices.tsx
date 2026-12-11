@@ -560,9 +560,9 @@ function Page() {
       </div>
       <AnalyticsState loading={loading} error={error} onRetry={() => void refresh()} />
       {!loading && !error && (
-        <div className="overflow-x-auto rounded-lg border bg-card shadow-soft">
+        <div className="cms-data-table overflow-x-auto rounded-lg border bg-card shadow-soft">
           {rows.length ? (
-            <table className="w-full min-w-[900px] text-sm">
+            <table className="cms-data-table__table w-full min-w-[900px] text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {[
@@ -581,64 +581,92 @@ function Page() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {rows.map((invoice) => {
                   const overdue =
                     invoice.status === "Sent" &&
                     invoice.due_date < new Date().toISOString().slice(0, 10);
                   return (
                     <tr key={invoice.id}>
-                      <td className="px-4 py-3 font-mono text-xs">{invoice.invoice_number}</td>
-                      <td className="px-4 py-3 font-medium">{invoice.client}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Invoice" data-primary className="px-4 py-3 font-mono text-xs">
+                        {invoice.invoice_number}
+                      </td>
+                      <td data-label="Client" className="px-4 py-3 font-medium">
+                        {invoice.client}
+                      </td>
+                      <td data-label="Project" className="px-4 py-3">
                         {invoice.project_id
                           ? (projectById.get(invoice.project_id)?.name ?? "—")
                           : "—"}
                       </td>
-                      <td className="px-4 py-3">{invoice.issue_date}</td>
-                      <td className="px-4 py-3">{invoice.due_date}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">
+                      <td data-label="Issued" className="px-4 py-3">
+                        {invoice.issue_date}
+                      </td>
+                      <td data-label="Due" className="px-4 py-3">
+                        {invoice.due_date}
+                      </td>
+                      <td data-label="Total" className="px-4 py-3 text-right tabular-nums">
                         {formatMoney(Number(invoice.total))}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
                         <StatusBadge status={overdue ? "Overdue" : invoice.status} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Actions" className="px-4 py-3">
                         <div className="flex justify-end gap-2">
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Preview invoice"
+                            title="Preview invoice"
                             onClick={() => setPreviewInvoice(invoice)}
                           >
-                            <Eye className="size-4" /> Preview
+                            <Eye className="size-4" />
                           </Button>
                           {canManage && invoice.status === "Draft" && (
-                            <Button size="sm" disabled={saving} onClick={() => void issue(invoice)}>
-                              <Send className="size-4" /> Issue
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label="Issue invoice"
+                              title="Issue invoice"
+                              disabled={saving}
+                              onClick={() => void issue(invoice)}
+                            >
+                              <Send className="size-4" />
                             </Button>
                           )}
                           {canManage && invoice.status === "Sent" && (
-                            <Button size="sm" disabled={saving} onClick={() => setPaying(invoice)}>
-                              <CircleDollarSign className="size-4" /> Mark paid
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label="Mark invoice paid"
+                              title="Mark invoice paid"
+                              disabled={saving}
+                              onClick={() => setPaying(invoice)}
+                            >
+                              <CircleDollarSign className="size-4" />
                             </Button>
                           )}
                           {canManage && (
                             <>
                               <Button
-                                size="sm"
-                                variant="outline"
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Edit invoice"
+                                title="Edit invoice"
                                 disabled={saving}
                                 onClick={() => editInvoice(invoice)}
                               >
-                                <Pencil className="size-4" /> Edit
+                                <Pencil className="size-4" />
                               </Button>
                               <Button
-                                size="sm"
-                                variant="outline"
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Delete invoice"
+                                title="Delete invoice"
                                 disabled={saving}
                                 onClick={() => void deleteInvoice(invoice)}
                               >
-                                <Trash2 className="size-4" /> Delete
+                                <Trash2 className="size-4 text-destructive" />
                               </Button>
                             </>
                           )}

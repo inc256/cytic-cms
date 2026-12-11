@@ -296,8 +296,8 @@ function Page() {
       {!loading &&
         !error &&
         (services.length ? (
-          <div className="overflow-x-auto rounded-lg border bg-card">
-            <table className="w-full min-w-[760px] text-sm">
+          <div className="cms-data-table overflow-x-auto rounded-lg border bg-card">
+            <table className="cms-data-table__table w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {["Service hierarchy", "Description", "Status", "Actions"].map((heading) => (
@@ -307,14 +307,14 @@ function Page() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {rows.map((service) => {
                   const parent = roots.find((root) => root.id === service.parent_id);
                   const subServices = childrenByParent.get(service.id) ?? [];
                   const isExpanded = expanded.includes(service.id);
                   return (
                     <tr key={service.id} className={parent ? "bg-muted/20" : ""}>
-                      <td className="px-4 py-3">
+                      <td data-label="Service hierarchy" data-primary className="px-4 py-3">
                         <div className={`flex items-center gap-2 ${parent ? "pl-8" : ""}`}>
                           {!parent && subServices.length > 0 ? (
                             <button
@@ -349,19 +349,32 @@ function Page() {
                           </div>
                         </div>
                       </td>
-                      <td className="max-w-sm truncate px-4 py-3 text-muted-foreground">
+                      <td
+                        data-label="Description"
+                        className="max-w-sm truncate px-4 py-3 text-muted-foreground"
+                      >
                         {service.description || "—"}
                       </td>
-                      <td className="px-4 py-3">{service.status}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Status" className="px-4 py-3">
+                        {service.status}
+                      </td>
+                      <td data-label="Actions" className="px-4 py-3">
                         <div className="flex gap-2">
-                          <Button size="sm" variant="outline" onClick={() => edit(service)}>
-                            <Pencil className="size-4" /> Edit
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit service ${service.name}`}
+                            title={`Edit service ${service.name}`}
+                            onClick={() => edit(service)}
+                          >
+                            <Pencil className="size-4" />
                           </Button>
                           {!parent && (
                             <Button
-                              size="sm"
-                              variant="outline"
+                              size="icon"
+                              variant="ghost"
+                              aria-label={`Add sub-service to ${service.name}`}
+                              title={`Add sub-service to ${service.name}`}
                               onClick={() => {
                                 setExpanded((current) =>
                                   current.includes(service.id) ? current : [...current, service.id],
@@ -369,11 +382,17 @@ function Page() {
                                 edit(undefined, service.id);
                               }}
                             >
-                              <Plus className="size-4" /> Add sub-service
+                              <Plus className="size-4" />
                             </Button>
                           )}
-                          <Button size="sm" variant="outline" onClick={() => void remove(service)}>
-                            <Trash2 className="size-4" /> Delete
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete service ${service.name}`}
+                            title={`Delete service ${service.name}`}
+                            onClick={() => void remove(service)}
+                          >
+                            <Trash2 className="size-4 text-destructive" />
                           </Button>
                         </div>
                       </td>

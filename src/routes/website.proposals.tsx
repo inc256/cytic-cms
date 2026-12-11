@@ -28,6 +28,7 @@ type Proposal = {
   id: string;
   proposal_code: string;
   quote_id: string | null;
+  project_id: string | null;
   client: string;
   client_email: string | null;
   client_phone: string | null;
@@ -45,9 +46,11 @@ type Proposal = {
   created_at: string;
   updated_at: string;
 };
+type Project = { id: string; name: string; client_name: string };
 
 function Page() {
   const { rows, loading, error, refresh } = useWebsiteRows<Proposal>("cms_proposals");
+  const { rows: projects, error: projectsError } = useWebsiteRows<Project>("cms_projects", "name");
   const { settings: companySettings, error: settingsError } = useDocumentSettings();
   const {
     signatories,
@@ -62,6 +65,7 @@ function Page() {
   const [clientAddress, setClientAddress] = useState("");
   const [title, setTitle] = useState("");
   const [quoteId, setQuoteId] = useState("");
+  const [projectId, setProjectId] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [notes, setNotes] = useState("");
   const [termsConditions, setTermsConditions] = useState("");
@@ -89,6 +93,7 @@ function Page() {
     setClientAddress("");
     setTitle("");
     setQuoteId("");
+    setProjectId("");
     setValidUntil("");
     setNotes("");
     setTermsConditions("");
@@ -106,6 +111,7 @@ function Page() {
     setClientAddress(proposal.client_address ?? "");
     setTitle(proposal.title);
     setQuoteId(proposal.quote_id ?? "");
+    setProjectId(proposal.project_id ?? "");
     setValidUntil(proposal.valid_until ?? "");
     setNotes(proposal.notes ?? "");
     setTermsConditions(proposal.terms_conditions ?? "");
@@ -157,6 +163,7 @@ function Page() {
           terms_conditions: termsConditions.trim(),
           title: title.trim(),
           quote_id: quoteId.trim() || null,
+          project_id: projectId || null,
           line_items: items.filter((item) => item.description.trim()),
           value: total,
           status,
@@ -355,17 +362,23 @@ function Page() {
           Could not load quotation contact details: {settingsError}
         </p>
       )}
+      {projectsError && (
+        <p role="alert" className="mb-4 text-sm text-destructive">
+          Could not load projects for quotation links: {projectsError}
+        </p>
+      )}
       <AnalyticsState loading={loading} error={error} onRetry={() => void refresh()} />
       {!loading && !error && (
-        <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="cms-data-table overflow-x-auto rounded-lg border bg-card">
           {rows.length ? (
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="cms-data-table__table w-full min-w-[760px] text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {[
                     "Reference",
                     "Client",
                     "Title",
+                    "Project",
                     "Status",
                     "Valid until",
                     "Items",
@@ -378,18 +391,30 @@ function Page() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {rows.map((row) => (
                   <Fragment key={row.id}>
                     <tr>
-                      <td className="px-4 py-3 font-mono text-xs">{row.proposal_code}</td>
-                      <td className="max-w-48 whitespace-normal break-words px-4 py-3 font-medium">
+                      <td data-label="Reference" className="px-4 py-3 font-mono text-xs">
+                        {row.proposal_code}
+                      </td>
+                      <td
+                        data-label="Client"
+                        data-primary
+                        className="max-w-48 whitespace-normal break-words px-4 py-3 font-medium"
+                      >
                         {row.client}
                       </td>
-                      <td className="max-w-64 whitespace-normal break-words px-4 py-3">
+                      <td
+                        data-label="Title"
+                        className="max-w-64 whitespace-normal break-words px-4 py-3"
+                      >
                         {row.title}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Project" className="px-4 py-3">
+                        {projects.find((project) => project.id === row.project_id)?.name ?? "—"}
+                      </td>
+                      <td data-label="Status" data-wide className="px-4 py-3">
                         <select
                           aria-label={`Status for ${row.proposal_code}`}
                           className="h-8 rounded-md border bg-background px-2"
@@ -401,8 +426,10 @@ function Page() {
                           ))}
                         </select>
                       </td>
-                      <td className="px-4 py-3">{row.valid_until ?? "—"}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Valid until" className="px-4 py-3">
+                        {row.valid_until ?? "—"}
+                      </td>
+                      <td data-label="Items" className="px-4 py-3">
                         <Button
                           type="button"
                           variant="ghost"
@@ -419,30 +446,44 @@ function Page() {
                           {row.line_items.length} item{row.line_items.length === 1 ? "" : "s"}
                         </Button>
                       </td>
-                      <td className="px-4 py-3 text-right tabular-nums">
+                      <td data-label="Value" className="px-4 py-3 text-right tabular-nums">
                         {formatMoney(Number(row.value))}
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Actions" className="px-4 py-3">
                         <div className="flex gap-2">
-                          <Button variant="outline" size="sm" onClick={() => editProposal(row)}>
-                            <Pencil className="size-4" /> Edit
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Edit quotation"
+                            title="Edit quotation"
+                            onClick={() => editProposal(row)}
+                          >
+                            <Pencil className="size-4" />
                           </Button>
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Preview quotation"
+                            title="Preview quotation"
                             onClick={() => setPreviewProposal(row)}
                           >
-                            <Eye className="size-4" /> Preview / Print
+                            <Eye className="size-4" />
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => void remove(row)}>
-                            <Trash2 className="size-4" /> Delete
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Delete quotation"
+                            title="Delete quotation"
+                            onClick={() => void remove(row)}
+                          >
+                            <Trash2 className="size-4 text-destructive" />
                           </Button>
                         </div>
                       </td>
                     </tr>
                     {expandedItems === row.id && (
                       <tr className="bg-muted/30">
-                        <td colSpan={8} className="px-4 py-4">
+                        <td colSpan={9} className="px-4 py-4">
                           <div
                             id={`quotation-items-${row.id}`}
                             className="mx-auto max-w-5xl space-y-3"
@@ -553,6 +594,22 @@ function Page() {
                   value={quoteId}
                   onChange={(e) => setQuoteId(e.target.value)}
                 />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="proposal-project">Project (optional)</Label>
+                <select
+                  id="proposal-project"
+                  value={projectId}
+                  onChange={(event) => setProjectId(event.target.value)}
+                  className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">No linked project</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name} · {project.client_name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="proposal-valid">Valid until</Label>
@@ -728,6 +785,7 @@ function Page() {
                       id: "preview",
                       proposal_code: "DRAFT PREVIEW",
                       quote_id: null,
+                      project_id: projectId || null,
                       client,
                       client_email: clientEmail.trim() || null,
                       client_phone: clientPhone.trim() || null,

@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-r
 import { toast } from "sonner";
 
 import { AnalyticsState } from "@/components/cms/analytics-state";
-import { PageHeader } from "@/components/cms/primitives";
+import { PageHeader, StatusBadge } from "@/components/cms/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -230,61 +230,97 @@ function Page() {
       {!loading &&
         !error &&
         (projects.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {projects.map((project) => (
-              <article
-                key={project.id}
-                className="overflow-hidden rounded-lg border bg-card shadow-soft"
-              >
-                <img
-                  src={getWebsiteImageUrl(PORTFOLIO_IMAGE_BUCKET, project.image_paths[0])}
-                  alt={project.title}
-                  className="aspect-[16/10] w-full object-cover"
-                />
-                <div className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-display font-semibold">{project.title}</h2>
-                      <p className="text-xs text-muted-foreground">
-                        {project.service} · {project.year}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-muted px-2 py-1 text-xs">
-                      {project.status}
-                    </span>
-                  </div>
-                  {project.featured && (
-                    <span className="text-xs font-medium text-primary">Featured</span>
-                  )}
-                  <p className="line-clamp-2 text-sm text-muted-foreground">{project.summary}</p>
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>
+          <div className="cms-data-table">
+            <table className="cms-data-table__table w-full text-sm">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Status</th>
+                  <th>Featured</th>
+                  <th>Images</th>
+                  <th>Live project</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {projects.map((project) => (
+                  <tr key={project.id}>
+                    <td data-label="Project" data-primary>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={getWebsiteImageUrl(PORTFOLIO_IMAGE_BUCKET, project.image_paths[0])}
+                          alt=""
+                          className="size-14 shrink-0 rounded-md object-cover"
+                        />
+                        <div className="min-w-0">
+                          <p className="cms-data-title truncate font-semibold">{project.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {project.service} · {project.year} · /{project.slug}
+                          </p>
+                          {project.summary && (
+                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                              {project.summary}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge status={project.status} />
+                    </td>
+                    <td data-label="Featured">
+                      {project.featured ? (
+                        <span className="rounded-full bg-primary-subtle px-2 py-1 text-xs font-medium text-primary">
+                          Featured
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td data-label="Images">
                       {project.image_paths.length} image
                       {project.image_paths.length === 1 ? "" : "s"}
-                    </span>
-                    <span>/{project.slug}</span>
-                  </div>
-                  {project.project_url && (
-                    <a
-                      href={project.project_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block text-sm font-medium text-primary underline underline-offset-4"
-                    >
-                      View live project
-                    </a>
-                  )}
-                  <div className="flex justify-end gap-2 border-t pt-3">
-                    <Button size="sm" variant="outline" onClick={() => startEdit(project)}>
-                      <Pencil className="size-4" /> Edit
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => void remove(project)}>
-                      <Trash2 className="size-4" /> Delete
-                    </Button>
-                  </div>
-                </div>
-              </article>
-            ))}
+                    </td>
+                    <td data-label="Live project">
+                      {project.project_url ? (
+                        <a
+                          href={project.project_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-primary underline underline-offset-4"
+                        >
+                          View project
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td data-label="Actions">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Edit portfolio project ${project.title}`}
+                          title={`Edit portfolio project ${project.title}`}
+                          onClick={() => startEdit(project)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Delete portfolio project ${project.title}`}
+                          title={`Delete portfolio project ${project.title}`}
+                          onClick={() => void remove(project)}
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">

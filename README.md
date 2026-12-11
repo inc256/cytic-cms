@@ -35,9 +35,12 @@ Business Analytics is available to CEO, FINANCE, and SECRETARY.
 Projects are managed from the Projects page in Business Analytics. Project
 create, edit, status, and delete actions are available to CEO; FINANCE and
 SECRETARY can review project financials.
-Receipts & Transactions is in Business Analytics. Landing Page Quotes is
-available there to CEO, FINANCE, PARTNER, and SECRETARY; CONTENT EDITOR handles
-the same quote inbox from Website → Inquiries & Leads. General Settings is a
+Business Analytics also includes Goals & Reports. Receipts & Transactions,
+Service Analytics, and Business Trends are no longer in the navigation; shared
+financial and website data remains available to the dashboards that use it.
+Landing Page Quotes is available to CEO, FINANCE, PARTNER, and SECRETARY;
+CONTENT EDITOR handles the same quote inbox from Website → Inquiries & Leads.
+Notifications is available to all signed-in roles. General Settings is a
 separate CEO-only section for shared company details and private invoice bank
 details. Website Settings remains dedicated to landing-page behavior.
 
@@ -149,6 +152,16 @@ reminders use Africa/Kampala time; push reminders are scheduled for the start
 of each activity date. Browser notifications require an opt-in subscription on
 each device.
 
+### Notifications
+
+Run [`supabase/notifications.sql`](./supabase/notifications.sql) after the CMS
+role helper and the notice, goals, timetable, finance, and website source tables
+are installed. It creates a role-scoped notification feed with per-user
+read/unread state, imports existing published notices, goals, and timetable
+activities, and records subsequent changes to notices, goals, timetable events,
+projects, invoices, receipts, financial transactions, quotations, quote
+requests, and website services.
+
 To deliver reminders while the app is closed, generate a VAPID key pair and
 set `VITE_WEB_PUSH_PUBLIC_KEY` in the CMS build environment. Set the private
 VAPID key, public key, subject (for example `mailto:admin@example.com`), and a
@@ -222,13 +235,19 @@ Development); deleting a parent removes its sub-services.
 Run [`supabase/designer-workspace.sql`](./supabase/designer-workspace.sql)
 separately after `supabase/rbac.sql`. It creates the private Designer Workspace
 content tables, versioned reading acknowledgements, optional learning progress,
-and the private `designer-workspace` Storage bucket. CEO and CONTENT EDITOR
-manage workspace content; CEO alone can publish or archive it. DESIGNER accounts
-can read published materials, download files attached to published content,
-acknowledge required document versions, and track their learning progress.
+and the private `designer-workspace` Storage bucket. Designer Workspace
+navigation currently exposes Rules & Policies and Resources & Templates.
 Uploaded files are private and are made available only through short-lived
 signed URLs after the user's role and content access pass RLS checks.
 
 Palette Creator is a browser-only tool within Designer Workspace. Its palette
 state is stored in the current browser's local storage and is not written to
 Supabase or visible to other CMS users.
+
+To delete saved records for the retired Guidelines, Work Procedures, Quality
+Checklist, and Learning tabs, run
+[`supabase/remove-designer-tabs-data.sql`](./supabase/remove-designer-tabs-data.sql)
+after the Designer Workspace tables are installed. This deletes their
+documents, categories, and acknowledgements; notices and shared business data
+are intentionally retained. Palette Creator data is browser-local and cannot
+be removed with SQL.

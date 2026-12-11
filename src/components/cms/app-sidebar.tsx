@@ -72,14 +72,14 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
+      <SidebarHeader className="border-b border-white/15">
         <div className="flex items-center gap-2.5 px-1 py-1.5">
           <img src="/Logo_512p.png" alt="CYTIC CMS" className="size-8 shrink-0 object-contain" />
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <div className="font-display text-sm font-semibold tracking-tight text-foreground">
-              CYTIC <span className="font-normal text-muted-foreground">CMS</span>
+            <div className="font-display text-sm font-semibold tracking-tight text-sidebar-foreground">
+              CYTIC <span className="font-normal text-sidebar-foreground/70">CMS</span>
             </div>
-            <div className="truncate text-[11px] text-muted-foreground">
+            <div className="truncate text-[11px] text-sidebar-foreground/70">
               Namielus Group workspace
             </div>
           </div>
@@ -98,7 +98,7 @@ export function AppSidebar() {
                         <Icon />
                         <span>{g.title}</span>
                         {g.num && (
-                          <span className="ml-auto text-[10px] tabular-nums text-muted-foreground">
+                          <span className="ml-auto text-[10px] tabular-nums text-sidebar-foreground/70">
                             {g.num}
                           </span>
                         )}
@@ -123,11 +123,13 @@ export function AppSidebar() {
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton
                         tooltip={g.title}
-                        className={active ? "font-medium text-primary" : ""}
+                        className={
+                          active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : ""
+                        }
                       >
                         <Icon />
                         <span>{g.title}</span>
-                        <span className="ml-auto text-[10px] tabular-nums text-muted-foreground">
+                        <span className="ml-auto text-[10px] tabular-nums text-sidebar-foreground/70">
                           {g.num}
                         </span>
                         <ChevronRight className="transition-transform group-data-[state=open]/collapsible:rotate-90" />
@@ -147,7 +149,7 @@ export function AppSidebar() {
                                 <SidebarMenuSubButton
                                   asChild
                                   isActive={normalizedPath === i.to}
-                                  className="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                                  className="data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
                                 >
                                   <Link to={i.to} onClick={close}>
                                     {i.title}
@@ -166,18 +168,18 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="border-t border-white/15">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" tooltip="Account">
               <Avatar className="size-8 rounded-md">
-                <AvatarFallback className="rounded-md bg-sand text-xs font-medium text-gold-foreground">
+                <AvatarFallback className="rounded-md bg-sidebar-accent text-xs font-medium text-sidebar-accent-foreground">
                   {initials || "U"}
                 </AvatarFallback>
               </Avatar>
               <div className="grid text-left text-xs leading-tight">
-                <span className="font-medium text-foreground">{displayName}</span>
-                <span className="text-muted-foreground">{role}</span>
+                <span className="font-medium text-sidebar-foreground">{displayName}</span>
+                <span className="text-sidebar-foreground/70">{role}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>

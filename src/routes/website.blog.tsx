@@ -4,7 +4,7 @@ import { ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { AnalyticsState } from "@/components/cms/analytics-state";
-import { PageHeader } from "@/components/cms/primitives";
+import { PageHeader, StatusBadge } from "@/components/cms/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -173,49 +173,74 @@ function Page() {
       {!loading &&
         !error &&
         (posts.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {posts.map((post) => (
-              <article
-                key={post.id}
-                className="overflow-hidden rounded-lg border bg-card shadow-soft"
-              >
-                {post.image_path ? (
-                  <img
-                    src={getWebsiteImageUrl(BLOG_IMAGE_BUCKET, post.image_path)}
-                    alt={post.title}
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                ) : (
-                  <div className="grid aspect-[16/10] place-items-center bg-muted text-sm text-muted-foreground">
-                    No cover image
-                  </div>
-                )}
-                <div className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-display font-semibold">{post.title}</h2>
-                      <p className="text-xs text-muted-foreground">
-                        {post.category} · {post.author || "No author"}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-muted px-2 py-1 text-xs">{post.status}</span>
-                  </div>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p>
-                  <p className="text-xs text-muted-foreground">
-                    /{post.slug}
-                    {post.publish_date ? ` · ${post.publish_date}` : ""}
-                  </p>
-                  <div className="flex justify-end gap-2 border-t pt-3">
-                    <Button size="sm" variant="outline" onClick={() => startEdit(post)}>
-                      <Pencil className="size-4" /> Edit
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => void remove(post)}>
-                      <Trash2 className="size-4" /> Delete
-                    </Button>
-                  </div>
-                </div>
-              </article>
-            ))}
+          <div className="cms-data-table">
+            <table className="cms-data-table__table w-full text-sm">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Status</th>
+                  <th>Publish date</th>
+                  <th>Excerpt</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {posts.map((post) => (
+                  <tr key={post.id}>
+                    <td data-label="Article" data-primary>
+                      <div className="flex min-w-0 items-center gap-3">
+                        {post.image_path ? (
+                          <img
+                            src={getWebsiteImageUrl(BLOG_IMAGE_BUCKET, post.image_path)}
+                            alt=""
+                            className="size-14 shrink-0 rounded-md object-cover"
+                          />
+                        ) : (
+                          <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted text-[10px] text-muted-foreground">
+                            No image
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="cms-data-title truncate font-semibold">{post.title}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {post.category} · {post.author || "No author"} · /{post.slug}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge status={post.status} />
+                    </td>
+                    <td data-label="Publish date">{post.publish_date || "Not scheduled"}</td>
+                    <td data-label="Excerpt" className="max-w-sm text-muted-foreground">
+                      <span className="line-clamp-2">{post.excerpt || "—"}</span>
+                    </td>
+                    <td data-label="Actions">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Edit article ${post.title}`}
+                          title={`Edit article ${post.title}`}
+                          onClick={() => startEdit(post)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Delete article ${post.title}`}
+                          title={`Delete article ${post.title}`}
+                          onClick={() => void remove(post)}
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">

@@ -578,9 +578,9 @@ function Page() {
       )}
       <AnalyticsState loading={loading} error={error} onRetry={() => void refresh()} />
       {!loading && !error && (
-        <div className="overflow-x-auto rounded-lg border bg-card shadow-soft">
+        <div className="cms-data-table overflow-x-auto rounded-lg border bg-card shadow-soft">
           {receipts.length ? (
-            <table className="w-full min-w-[850px] text-sm">
+            <table className="cms-data-table__table w-full min-w-[850px] text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {["Receipt no.", "Date", "Client", "Paid for", "Amount paid", "Balance"].map(
@@ -593,36 +593,49 @@ function Page() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody>
                 {receipts.map((receipt) => (
                   <tr key={receipt.id}>
-                    <td className="px-4 py-3 font-mono text-xs">{receipt.receipt_number}</td>
-                    <td className="px-4 py-3">{receipt.receipt_date}</td>
-                    <td className="px-4 py-3 font-medium">{receipt.client_name}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Receipt no." className="px-4 py-3 font-mono text-xs">
+                      {receipt.receipt_number}
+                    </td>
+                    <td data-label="Date" className="px-4 py-3">
+                      {receipt.receipt_date}
+                    </td>
+                    <td data-label="Client" data-primary className="px-4 py-3 font-medium">
+                      {receipt.client_name}
+                    </td>
+                    <td data-label="Paid for" className="px-4 py-3">
                       {receipt.project_id
                         ? (projectById.get(receipt.project_id)?.name ?? receipt.paid_for)
                         : receipt.paid_for}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
+                    <td data-label="Amount paid" className="px-4 py-3 text-right tabular-nums">
                       {formatMoney(Number(receipt.amount_paid))}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">
+                    <td data-label="Balance" className="px-4 py-3 text-right tabular-nums">
                       {formatMoney(Number(receipt.balance))}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setSelected(receipt)}>
-                          <Eye className="size-4" /> Preview
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Preview receipt ${receipt.receipt_number}`}
+                          title={`Preview receipt ${receipt.receipt_number}`}
+                          onClick={() => setSelected(receipt)}
+                        >
+                          <Eye className="size-4" />
                         </Button>
                         {canIssue && (
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
                             aria-label={`Delete receipt ${receipt.receipt_number}`}
+                            title={`Delete receipt ${receipt.receipt_number}`}
                             onClick={() => void remove(receipt)}
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-4 text-destructive" />
                           </Button>
                         )}
                       </div>

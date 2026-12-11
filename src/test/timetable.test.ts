@@ -12,4 +12,9 @@ describe("timetable utilities", () => {
   it("decodes URL-safe VAPID public keys", () => {
     expect(Array.from(fromVapidBase64Url("AQID-_8"))).toEqual([1, 2, 3, 251, 255]);
   });
+
+  it("reports invalid VAPID key encoding as a configuration error", () => {
+    expect(() => fromVapidBase64Url("not-valid!")).toThrow("The web-push public key is malformed");
+    expect(() => fromVapidBase64Url("A")).toThrow("The web-push public key is malformed");
+  });
 });

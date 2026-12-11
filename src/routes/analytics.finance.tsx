@@ -409,9 +409,9 @@ function Page() {
         Record income and expenses here. Issue client receipts separately from Receipts; recording
         income does not create a receipt. Financial history is retained.
       </p>
-      <div className="mt-6 overflow-x-auto rounded-lg border bg-card shadow-soft">
+      <div className="cms-data-table mt-6 overflow-x-auto rounded-lg border bg-card shadow-soft">
         {rows.length ? (
-          <table className="w-full min-w-[850px] text-sm">
+          <table className="cms-data-table__table w-full min-w-[850px] text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
                 {[
@@ -431,34 +431,56 @@ function Page() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {rows.map((item) => (
                 <tr key={item.id}>
-                  <td className="px-4 py-3 font-mono text-xs">{item.transaction_ref}</td>
-                  <td className="px-4 py-3">{item.transaction_date}</td>
-                  <td className="px-4 py-3 capitalize">{item.transaction_type}</td>
-                  <td className="px-4 py-3 font-medium">{item.party}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Reference" className="px-4 py-3 font-mono text-xs">
+                    {item.transaction_ref}
+                  </td>
+                  <td data-label="Date" className="px-4 py-3">
+                    {item.transaction_date}
+                  </td>
+                  <td data-label="Type" className="px-4 py-3 capitalize">
+                    {item.transaction_type}
+                  </td>
+                  <td data-label="Party" data-primary className="px-4 py-3 font-medium">
+                    {item.party}
+                  </td>
+                  <td data-label="Project" className="px-4 py-3">
                     {item.project_id ? (projectById.get(item.project_id)?.name ?? "—") : "—"}
                   </td>
-                  <td className="px-4 py-3">{item.service_category ?? "—"}</td>
-                  <td className="px-4 py-3">{item.method}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{formatMoney(item.amount)}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Category" className="px-4 py-3">
+                    {item.service_category ?? "—"}
+                  </td>
+                  <td data-label="Method" className="px-4 py-3">
+                    {item.method}
+                  </td>
+                  <td data-label="Amount" className="px-4 py-3 text-right tabular-nums">
+                    {formatMoney(item.amount)}
+                  </td>
+                  <td data-label="Actions" className="px-4 py-3">
                     {canRecord &&
                       (item.invoice_id ? (
                         <span className="text-xs text-muted-foreground">Manage on invoice</span>
                       ) : (
                         <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" onClick={() => editTransaction(item)}>
-                            <Pencil className="size-4" /> Edit
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit transaction ${item.transaction_ref}`}
+                            title={`Edit transaction ${item.transaction_ref}`}
+                            onClick={() => editTransaction(item)}
+                          >
+                            <Pencil className="size-4" />
                           </Button>
                           <Button
-                            size="sm"
-                            variant="outline"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete transaction ${item.transaction_ref}`}
+                            title={`Delete transaction ${item.transaction_ref}`}
                             onClick={() => void deleteTransaction(item)}
                           >
-                            <Trash2 className="size-4" /> Delete
+                            <Trash2 className="size-4 text-destructive" />
                           </Button>
                         </div>
                       ))}

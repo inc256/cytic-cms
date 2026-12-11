@@ -87,16 +87,16 @@
   --card-foreground: oklch(0.2 0.012 270);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.012 270);
-  --primary: oklch(0.225708 0.143401 264.207);
-  --primary-hover: oklch(0.185 0.12 264.207);
-  --primary-subtle: oklch(0.96 0.02 264.207);
+  --primary: oklch(0.34 0.16 264);
+  --primary-hover: oklch(0.29 0.15 264);
+  --primary-subtle: oklch(0.94 0.04 255);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.955 0.006 270);
-  --secondary-foreground: oklch(0.225708 0.143401 264.207);
+  --secondary-foreground: oklch(0.34 0.16 264);
   --muted: oklch(0.96 0.005 85);
   --muted-foreground: oklch(0.52 0.02 260);
   --accent: oklch(0.96 0.02 264.207);
-  --accent-foreground: oklch(0.225708 0.143401 264.207);
+  --accent-foreground: oklch(0.34 0.16 264);
   --gold: oklch(0.74 0.09 85);
   --gold-foreground: oklch(0.3 0.05 80);
   --sand: oklch(0.9 0.03 80);
@@ -111,21 +111,32 @@
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.915 0.006 85);
   --input: oklch(0.9 0.006 85);
-  --ring: oklch(0.225708 0.143401 264.207);
-  --chart-1: oklch(0.225708 0.143401 264.207);
+  --ring: oklch(0.34 0.16 264);
+  --chart-1: oklch(0.34 0.16 264);
   --chart-2: oklch(0.74 0.09 85);
   --chart-3: oklch(0.55 0.12 260);
   --chart-4: oklch(0.82 0.04 80);
   --chart-5: oklch(0.58 0.13 155);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.32 0.015 270);
-  --sidebar-primary: oklch(0.225708 0.143401 264.207);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.96 0.02 264.207);
-  --sidebar-accent-foreground: oklch(0.225708 0.143401 264.207);
-  --sidebar-border: oklch(0.925 0.006 85);
-  --sidebar-ring: oklch(0.225708 0.143401 264.207);
+  --sidebar: oklch(0.34 0.16 264);
+  --sidebar-foreground: oklch(0.98 0.004 250);
+  --sidebar-primary: oklch(0.62 0.16 255);
+  --sidebar-primary-foreground: oklch(0.99 0.004 250);
+  --sidebar-accent: oklch(0.43 0.13 264);
+  --sidebar-accent-foreground: oklch(0.99 0.004 250);
+  --sidebar-border: oklch(0.47 0.1 264);
+  --sidebar-ring: oklch(0.76 0.12 255);
   --shadow-soft: 0 1px 2px oklch(0.2 0.02 270 / 0.04), 0 4px 16px -8px oklch(0.2 0.05 270 / 0.08);
+  --table-surface: oklch(1 0 0);
+  --table-text: oklch(0.457 0.034 256);
+  --table-header: oklch(0.991 0.002 200);
+  --table-header-text: oklch(0.788 0.024 249);
+  --table-muted: oklch(0.71 0.039 255);
+  --table-border: oklch(0.96 0.009 255);
+  --table-hover: oklch(0.985 0.003 247);
+  --table-link: oklch(0.613 0.145 259);
+  --table-shadow:
+    0 4px 6px -1px oklch(0.2 0.02 270 / 0.02), 0 2px 4px -1px oklch(0.2 0.02 270 / 0.02),
+    0 0 0 1px oklch(0.2 0.02 270 / 0.015);
 }
 
 .dark {
@@ -136,16 +147,16 @@
   --card-foreground: oklch(0.94 0.008 85);
   --popover: oklch(0.23 0.018 264);
   --popover-foreground: oklch(0.94 0.008 85);
-  --primary: oklch(0.72 0.12 264);
-  --primary-hover: oklch(0.78 0.12 264);
+  --primary: oklch(0.43 0.15 264);
+  --primary-hover: oklch(0.5 0.15 264);
   --primary-subtle: oklch(0.27 0.055 264);
-  --primary-foreground: oklch(0.16 0.025 264);
+  --primary-foreground: oklch(0.99 0.004 250);
   --secondary: oklch(0.28 0.016 264);
-  --secondary-foreground: oklch(0.91 0.01 85);
+  --secondary-foreground: oklch(0.9 0.015 250);
   --muted: oklch(0.26 0.014 264);
   --muted-foreground: oklch(0.7 0.015 260);
   --accent: oklch(0.3 0.035 264);
-  --accent-foreground: oklch(0.94 0.008 85);
+  --accent-foreground: oklch(0.94 0.01 250);
   --gold: oklch(0.78 0.1 85);
   --gold-foreground: oklch(0.22 0.025 80);
   --sand: oklch(0.32 0.025 80);
@@ -160,21 +171,30 @@
   --destructive-foreground: oklch(0.98 0.005 25);
   --border: oklch(0.34 0.014 264);
   --input: oklch(0.34 0.014 264);
-  --ring: oklch(0.72 0.12 264);
-  --chart-1: oklch(0.72 0.12 264);
+  --ring: oklch(0.43 0.15 264);
+  --chart-1: oklch(0.43 0.15 264);
   --chart-2: oklch(0.78 0.1 85);
   --chart-3: oklch(0.7 0.12 260);
   --chart-4: oklch(0.78 0.08 80);
   --chart-5: oklch(0.72 0.14 155);
-  --sidebar: oklch(0.19 0.016 264);
-  --sidebar-foreground: oklch(0.88 0.01 270);
-  --sidebar-primary: oklch(0.72 0.12 264);
-  --sidebar-primary-foreground: oklch(0.16 0.025 264);
-  --sidebar-accent: oklch(0.28 0.035 264);
-  --sidebar-accent-foreground: oklch(0.94 0.008 85);
-  --sidebar-border: oklch(0.3 0.014 264);
-  --sidebar-ring: oklch(0.72 0.12 264);
+  --sidebar: oklch(0.43 0.15 264);
+  --sidebar-foreground: oklch(0.94 0.01 250);
+  --sidebar-primary: oklch(0.66 0.15 255);
+  --sidebar-primary-foreground: oklch(0.99 0.004 250);
+  --sidebar-accent: oklch(0.33 0.09 264);
+  --sidebar-accent-foreground: oklch(0.96 0.008 250);
+  --sidebar-border: oklch(0.52 0.12 264);
+  --sidebar-ring: oklch(0.76 0.12 255);
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.2), 0 4px 16px -8px oklch(0 0 0 / 0.35);
+  --table-surface: oklch(0.21 0.016 264);
+  --table-text: oklch(0.88 0.01 250);
+  --table-header: oklch(0.24 0.018 264);
+  --table-header-text: oklch(0.68 0.015 255);
+  --table-muted: oklch(0.7 0.015 260);
+  --table-border: oklch(0.34 0.014 264);
+  --table-hover: oklch(0.27 0.02 264);
+  --table-link: oklch(0.7 0.13 255);
+  --table-shadow: 0 1px 2px oklch(0 0 0 / 0.2), 0 4px 16px -8px oklch(0 0 0 / 0.35);
 }
 
 @layer base {
@@ -208,6 +228,318 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
+  }
+}
+
+.cms-data-table {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  overflow-x: auto;
+  border: 1px solid var(--table-border);
+  border-radius: 8px;
+  background: var(--table-surface);
+  box-shadow: var(--table-shadow);
+  color: var(--table-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.cms-data-table__table {
+  width: 100%;
+  min-width: 0 !important;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--table-text);
+  font-size: 13px;
+  table-layout: auto;
+}
+
+.cms-data-table__table thead {
+  background: var(--table-header);
+}
+
+.cms-data-table__table thead th {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--table-border);
+  color: var(--table-header-text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: middle;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.cms-data-table__table thead th:first-child {
+  padding-left: 24px;
+  text-align: left;
+}
+
+.cms-data-table__table thead th:last-child {
+  padding-right: 24px;
+}
+
+.cms-data-table__table tbody td {
+  min-width: 0;
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--table-border);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.cms-data-table__table tbody td[data-label="Action"] > div,
+.cms-data-table__table tbody td[data-label="Actions"] > div {
+  flex-wrap: wrap;
+}
+
+.cms-data-table__table tbody td[data-label="Actions"],
+.cms-data-table__table tbody td[data-label="Action"] {
+  white-space: nowrap;
+}
+
+.cms-data-table__table tbody td[data-label="Contract"],
+.cms-data-table__table tbody td[data-label="Received"],
+.cms-data-table__table tbody td[data-label="Expenses"],
+.cms-data-table__table tbody td[data-label="Outstanding"],
+.cms-data-table__table tbody td[data-label="Amount"],
+.cms-data-table__table tbody td[data-label="Amount paid"],
+.cms-data-table__table tbody td[data-label="Balance"],
+.cms-data-table__table tbody td[data-label="Total"],
+.cms-data-table__table tbody td[data-label="Value"],
+.cms-data-table__table tbody td[data-label="Inquiries"],
+.cms-data-table__table tbody td[data-label="Quotes requested"],
+.cms-data-table__table tbody td[data-label="Accepted"],
+.cms-data-table__table tbody td[data-label="Completed"],
+.cms-data-table__table tbody td[data-label="Revenue received"],
+.cms-data-table__table tbody td[data-label="Avg. completed value"],
+.cms-data-table__table tbody td[data-label="Quote conversion"] {
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cms-data-table__table tbody td[data-label="Client"],
+.cms-data-table__table tbody td[data-label="Project"],
+.cms-data-table__table tbody td[data-label="Service"],
+.cms-data-table__table tbody td[data-label="Party"],
+.cms-data-table__table tbody td[data-label="Category"],
+.cms-data-table__table tbody td[data-label="Method"],
+.cms-data-table__table tbody td[data-label="Team member"],
+.cms-data-table__table tbody td[data-label="Name"],
+.cms-data-table__table tbody td[data-label="Email"],
+.cms-data-table__table tbody td[data-label="Job title"],
+.cms-data-table__table tbody td[data-label="Description"],
+.cms-data-table__table tbody td[data-label="Excerpt"],
+.cms-data-table__table tbody td[data-label="Paid for"],
+.cms-data-table__table tbody td[data-label="Title"],
+.cms-data-table__table tbody td[data-label="Service hierarchy"],
+.cms-data-table__table tbody td[data-label="Sub-service"],
+.cms-data-table__table tbody td[data-label="Live project"] {
+  text-align: left;
+}
+
+.cms-data-table__table tbody td:first-child,
+.cms-data-table__table tbody td[data-primary] {
+  text-align: left;
+}
+
+.cms-data-table__table tbody td:first-child {
+  padding-left: 24px;
+}
+
+.cms-data-table__table tbody td:last-child {
+  padding-right: 24px;
+}
+
+.cms-data-table__table select {
+  max-width: 100%;
+}
+
+.cms-data-table__table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.cms-data-table__table tbody tr:not([data-expanded-row]):hover > td {
+  background: var(--table-hover);
+}
+
+.cms-data-table__table tbody td[data-primary] {
+  font-weight: 700;
+}
+
+.cms-data-table__table tbody td[data-primary] .cms-data-title,
+.cms-data-table__table tbody td[data-primary] > a {
+  color: var(--table-link);
+}
+
+.cms-data-table__table tbody td[data-primary] .text-muted-foreground {
+  color: var(--table-muted);
+  font-weight: 400;
+}
+
+.project-mobile-more {
+  display: none;
+}
+
+ul.divide-y > li,
+ol.divide-y > li {
+  min-width: 0;
+  padding: 18px 24px;
+  overflow-wrap: break-word;
+  transition: background-color 0.2s ease;
+}
+
+ul.divide-y > li:hover,
+ol.divide-y > li:hover {
+  background: var(--table-hover);
+}
+
+@media (max-width: 768px) {
+  .cms-data-table {
+    max-width: 100%;
+  }
+
+  .project-list-table tbody td[data-label="Reference"],
+  .project-list-table tbody td[data-label="Service"],
+  .project-list-table tbody td[data-label="Received"],
+  .project-list-table tbody td[data-label="Expenses"],
+  .project-list-table tbody td[data-label="Outstanding"] {
+    display: none;
+  }
+
+  .project-mobile-more {
+    display: block;
+    color: var(--table-link);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .project-mobile-more summary {
+    width: fit-content;
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  .project-mobile-more dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-top: 8px;
+    color: var(--table-text);
+  }
+
+  .project-mobile-more dt {
+    color: var(--table-muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .project-mobile-more dd {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cms-data-table__table,
+  .cms-data-table__table thead,
+  .cms-data-table__table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .cms-data-table__table {
+    min-width: 0 !important;
+  }
+
+  .cms-data-table__table thead {
+    display: none;
+  }
+
+  .cms-data-table__table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cms-data-table__table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cms-data-table__table tbody td {
+    min-width: 0;
+    padding: 0 !important;
+    border: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal !important;
+    text-align: left !important;
+    font-size: 12px;
+  }
+
+  .cms-data-table__table tbody td[data-primary] {
+    grid-row: 1;
+  }
+
+  .cms-data-table__table tbody td[data-label]:not([data-label=""])::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--table-muted);
+    content: attr(data-label) ":";
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .cms-data-table__table tbody td[data-wide],
+  .cms-data-table__table tbody td[data-label="Action"],
+  .cms-data-table__table tbody td[data-label="Actions"] {
+    grid-column: 1 / -1;
+  }
+
+  .cms-data-table__table tbody td[data-primary],
+  .cms-data-table__table tbody td[colspan] {
+    grid-column: 1 / -1;
+    padding-bottom: 0.625rem !important;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cms-data-table__table tbody td[data-primary] {
+    margin-bottom: 4px;
+    padding-bottom: 10px !important;
+    font-size: 15px;
+  }
+
+  ul.divide-y > li,
+  ol.divide-y > li {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cms-data-table__table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .cms-data-table__table tbody td {
+    overflow-wrap: break-word;
+  }
+
+  ul.divide-y > li,
+  ol.divide-y > li {
+    padding: 14px 12px;
   }
 }
 

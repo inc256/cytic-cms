@@ -157,23 +157,25 @@ function AttendancePage() {
                 const summary = monthlyByUser.get(profile.user_id);
                 return (
                   <TableRow key={profile.user_id}>
-                    <TableCell>
+                    <TableCell data-label="Team member" data-primary>
                       <p className="font-medium">
                         {profile.full_name.trim() || "Unnamed team member"}
                       </p>
                       <p className="text-xs text-muted-foreground">{profile.job_title || "—"}</p>
                     </TableCell>
-                    <TableCell>{profile.employment_status}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Employment">{profile.employment_status}</TableCell>
+                    <TableCell data-label="Office status">
                       <Badge variant={session ? "success" : "neutral"}>
                         {session ? "At the office" : "Not checked in"}
                       </Badge>
                     </TableCell>
-                    <TableCell>{session ? formatTimestamp(session.checked_in_at) : "—"}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Check-in">
+                      {session ? formatTimestamp(session.checked_in_at) : "—"}
+                    </TableCell>
+                    <TableCell data-label="This month">
                       {summary?.checkIns ?? 0} check-ins · {summary?.hoursRecorded ?? 0} hrs
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell data-label="Action" className="text-right">
                       {session ? (
                         <Button
                           size="sm"
@@ -200,16 +202,18 @@ function AttendancePage() {
                 .filter((session) => !profiles.has(session.user_id))
                 .map((session) => (
                   <TableRow key={session.user_id}>
-                    <TableCell>
+                    <TableCell data-label="Team member" data-primary>
                       <p className="font-medium">Team profile unavailable</p>
                       <p className="text-xs text-muted-foreground">{session.user_id}</p>
                     </TableCell>
-                    <TableCell>—</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Employment">—</TableCell>
+                    <TableCell data-label="Office status">
                       <Badge variant="success">At the office</Badge>
                     </TableCell>
-                    <TableCell>{formatTimestamp(session.checked_in_at)}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Check-in">
+                      {formatTimestamp(session.checked_in_at)}
+                    </TableCell>
+                    <TableCell data-label="This month">
                       {
                         summarizeAttendance(
                           snapshot.monthSessions.filter((item) => item.user_id === session.user_id),
@@ -217,7 +221,7 @@ function AttendancePage() {
                       }{" "}
                       hrs
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell data-label="Action" className="text-right">
                       <Button
                         size="sm"
                         variant="outline"
@@ -256,12 +260,16 @@ function AttendancePage() {
             <TableBody>
               {snapshot.recentSessions.map((session) => (
                 <TableRow key={session.id}>
-                  <TableCell className="font-medium">
+                  <TableCell data-label="Team member" data-primary className="font-medium">
                     {profiles.get(session.user_id)?.full_name ?? "Unmatched team profile"}
                   </TableCell>
-                  <TableCell>{formatTimestamp(session.checked_in_at)}</TableCell>
-                  <TableCell>{formatTimestamp(session.checked_out_at)}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Checked in">
+                    {formatTimestamp(session.checked_in_at)}
+                  </TableCell>
+                  <TableCell data-label="Checked out">
+                    {formatTimestamp(session.checked_out_at)}
+                  </TableCell>
+                  <TableCell data-label="Duration">
                     {formatDuration(session.checked_in_at, session.checked_out_at)}
                   </TableCell>
                 </TableRow>
@@ -323,12 +331,16 @@ function AttendancePage() {
           <TableBody>
             {recentSessions.map((session) => (
               <TableRow key={session.id}>
-                <TableCell>{formatTimestamp(session.checked_in_at)}</TableCell>
-                <TableCell>{formatTimestamp(session.checked_out_at)}</TableCell>
-                <TableCell>
+                <TableCell data-label="Checked in">
+                  {formatTimestamp(session.checked_in_at)}
+                </TableCell>
+                <TableCell data-label="Checked out">
+                  {formatTimestamp(session.checked_out_at)}
+                </TableCell>
+                <TableCell data-label="Duration">
                   {formatDuration(session.checked_in_at, session.checked_out_at)}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Status">
                   <Badge variant={session.checked_out_at ? "neutral" : "success"}>
                     {session.checked_out_at ? "Checked out" : "At the office"}
                   </Badge>

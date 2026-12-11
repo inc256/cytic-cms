@@ -229,9 +229,11 @@ function Page() {
               <TableBody>
                 {filteredRows.map((user) => (
                   <TableRow key={user.user_id}>
-                    <TableCell className="font-medium">{user.full_name || "—"}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Name" data-primary className="font-medium">
+                      {user.full_name || "—"}
+                    </TableCell>
+                    <TableCell data-label="Email">{user.email}</TableCell>
+                    <TableCell data-label="Role" data-wide>
                       <Select
                         value={user.role ?? "unassigned"}
                         disabled={updating === user.user_id || user.user_id === state.user.id}
@@ -253,7 +255,7 @@ function Page() {
                         </SelectContent>
                       </Select>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Email status">
                       <span
                         className={
                           user.email_confirmed_at ? "text-success" : "text-muted-foreground"
@@ -262,8 +264,10 @@ function Page() {
                         {user.email_confirmed_at ? "Confirmed" : "Not confirmed"}
                       </span>
                     </TableCell>
-                    <TableCell>{displayDate(user.last_sign_in_at)}</TableCell>
-                    <TableCell>{displayDate(user.created_at)}</TableCell>
+                    <TableCell data-label="Last sign-in">
+                      {displayDate(user.last_sign_in_at)}
+                    </TableCell>
+                    <TableCell data-label="Created">{displayDate(user.created_at)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

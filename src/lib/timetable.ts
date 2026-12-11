@@ -42,10 +42,23 @@ export function getTimetableToday(now = new Date()): string {
 }
 
 export function fromVapidBase64Url(value: string): Uint8Array<ArrayBuffer> {
-  const padded = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/")
-    .padEnd(Math.ceil(value.length / 4) * 4, "=");
+  const paddingStart = value.indexOf("=");
+  const encoded = paddingStart === -1 ? value : value.slice(0, paddingStart);
+  const padding = paddingStart === -1 ? "" : value.slice(paddingStart);
+  const validCharacters = /^[A-Za-z0-9+/_-]+$/.test(encoded);
+  const validPadding = /^={1,2}$/.test(padding) && value.length % 4 === 0;
+  if (
+    !encoded ||
+    !validCharacters ||
+    (padding && !validPadding) ||
+    encoded.length % 4 === 1 ||
+    (padding.length === 1 && encoded.length % 4 !== 3) ||
+    (padding.length === 2 && encoded.length % 4 !== 2)
+  ) {
+    throw new Error("The web-push public key is malformed. Configure a valid base64url VAPID key.");
+  }
+  const normalized = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
   const decoded = atob(padded);
   const bytes = new Uint8Array(decoded.length);
   for (let index = 0; index < decoded.length; index += 1) {
@@ -110,6 +123,10 @@ export async function enableTimetablePush(userId: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured.");
   const publicKey = import.meta.env["VITE_WEB_PUSH_PUBLIC_KEY"];
   if (!publicKey) throw new Error("Web push is not configured for this app yet.");
+  const applicationServerKey = fromVapidBase64Url(publicKey);
+  if (applicationServerKey.length !== 65 || applicationServerKey[0] !== 4) {
+    throw new Error("The web-push public key must be a valid uncompressed P-256 VAPID public key.");
+  }
   if (
     !("serviceWorker" in navigator) ||
     !("PushManager" in window) ||
@@ -129,7 +146,7 @@ export async function enableTimetablePush(userId: string): Promise<void> {
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: fromVapidBase64Url(publicKey),
+      applicationServerKey,
     }));
   const json = subscription.toJSON();
   const p256dh = json.keys?.["p256dh"];

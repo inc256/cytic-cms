@@ -290,8 +290,8 @@ function Page() {
             title="Pricing rules"
             description="Assign a starting price to a sub-service in UGX whole shillings."
           >
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-sm">
+            <div className="cms-data-table overflow-x-auto">
+              <table className="cms-data-table__table w-full min-w-[600px] text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs text-muted-foreground">
                     {[
@@ -309,24 +309,32 @@ function Page() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody>
                   {pricing.rows.map((rule) => (
                     <tr key={rule.id}>
-                      <td className="px-3 py-2">{rule.service}</td>
-                      <td className="px-3 py-2">{rule.item}</td>
-                      <td className="px-3 py-2">{rule.unit}</td>
-                      <td className="px-3 py-2">{formatMoney(Number(rule.base_price))}</td>
-                      <td className="px-3 py-2">
+                      <td data-label="Service" className="px-3 py-2">
+                        {rule.service}
+                      </td>
+                      <td data-label="Sub-service" data-primary className="px-3 py-2">
+                        {rule.item}
+                      </td>
+                      <td data-label="Unit" className="px-3 py-2">
+                        {rule.unit}
+                      </td>
+                      <td data-label="Starting price" className="px-3 py-2">
+                        {formatMoney(Number(rule.base_price))}
+                      </td>
+                      <td data-label="Delivery estimate" className="px-3 py-2">
                         {rule.estimated_weeks_min}–{rule.estimated_weeks_max} weeks
                       </td>
-                      <td className="px-3 py-2">
+                      <td data-label="Active" className="px-3 py-2">
                         <Switch
                           aria-label={`${rule.active ? "Disable" : "Enable"} ${rule.item}`}
                           checked={rule.active}
                           onCheckedChange={() => void togglePricing(rule)}
                         />
                       </td>
-                      <td className="px-3 py-2">
+                      <td data-label="Actions" className="px-3 py-2">
                         <Button
                           variant="ghost"
                           size="icon"

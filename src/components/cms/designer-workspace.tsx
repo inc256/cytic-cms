@@ -41,13 +41,8 @@ import {
 } from "@/lib/designer-workspace";
 
 const LINKS: { type: WorkspaceType; label: string; to: string }[] = [
-  { type: "guideline", label: "Guidelines & Handbook", to: "/designer-workspace/guidelines" },
-  { type: "procedure", label: "Work Procedures", to: "/designer-workspace/procedures" },
   { type: "policy", label: "Rules & Policies", to: "/designer-workspace/policies" },
-  { type: "checklist", label: "Quality Checklist", to: "/designer-workspace/checklist" },
   { type: "resource", label: "Resources & Templates", to: "/designer-workspace/resources" },
-  { type: "learning", label: "Learning & Development", to: "/designer-workspace/learning" },
-  { type: "notice", label: "Notices & Updates", to: "/designer-workspace/notices" },
 ];
 
 const TITLES: Record<WorkspaceType, string> = {
@@ -167,7 +162,6 @@ export function DesignerWorkspaceOverview() {
   const { role, userId, isManager } = useWorkspaceAuth();
   const [documents, setDocuments] = useState<WorkspaceDocument[]>([]);
   const [categories, setCategories] = useState<WorkspaceCategory[]>([]);
-  const [notices, setNotices] = useState<WorkspaceNotice[]>([]);
   const [resources, setResources] = useState<WorkspaceResource[]>([]);
   const [acknowledgements, setAcknowledgements] = useState<WorkspaceAcknowledgement[]>([]);
   const [query, setQuery] = useState("");
@@ -189,10 +183,6 @@ export function DesignerWorkspaceOverview() {
         .order("updated_at", { ascending: false }),
       supabase.from("cms_workspace_categories").select("*").order("sort_order"),
       supabase
-        .from("cms_workspace_notices")
-        .select("*")
-        .order("published_at", { ascending: false }),
-      supabase
         .from("cms_workspace_resources")
         .select("*")
         .order("updated_at", { ascending: false }),
@@ -209,9 +199,8 @@ export function DesignerWorkspaceOverview() {
     }
     setDocuments((results[0].data ?? []) as WorkspaceDocument[]);
     setCategories((results[1].data ?? []) as WorkspaceCategory[]);
-    setNotices((results[2].data ?? []) as WorkspaceNotice[]);
-    setResources((results[3].data ?? []) as WorkspaceResource[]);
-    setAcknowledgements((results[4].data ?? []) as WorkspaceAcknowledgement[]);
+    setResources((results[2].data ?? []) as WorkspaceResource[]);
+    setAcknowledgements((results[3].data ?? []) as WorkspaceAcknowledgement[]);
     setError(null);
     setLoading(false);
   }, []);
@@ -221,7 +210,7 @@ export function DesignerWorkspaceOverview() {
   }, [load]);
 
   const currentDocs = useMemo(
-    () => documents.filter((doc) => doc.status === "Published"),
+    () => documents.filter((doc) => doc.workspace_type === "policy" && doc.status === "Published"),
     [documents],
   );
   const unreadMandatory =
@@ -237,17 +226,6 @@ export function DesignerWorkspaceOverview() {
             ),
         )
       : [];
-  const visibleNotices = notices.filter((notice) => {
-    if (notice.status !== "Published") return false;
-    if (
-      notice.expires_at &&
-      !notice.show_after_expiry &&
-      notice.expires_at < new Date().toISOString()
-    ) {
-      return false;
-    }
-    return isManager || (role !== null && notice.audience_roles.includes(role));
-  });
   const searchable = [
     ...currentDocs.map((doc) => ({
       title: doc.title,
@@ -276,12 +254,17 @@ export function DesignerWorkspaceOverview() {
     await load();
   };
 
-  const learnings = currentDocs.filter((doc) => doc.workspace_type === "learning").slice(0, 4);
   const managerStats = {
-    drafts: documents.filter((doc) => ["Draft", "In review"].includes(doc.status)).length,
-    published: documents.filter((doc) => doc.status === "Published").length,
-    mandatoryReading: documents.filter((doc) => doc.mandatory_reading && doc.status === "Published")
-      .length,
+    drafts: documents.filter(
+      (doc) => doc.workspace_type === "policy" && ["Draft", "In review"].includes(doc.status),
+    ).length,
+    published: documents.filter(
+      (doc) => doc.workspace_type === "policy" && doc.status === "Published",
+    ).length,
+    mandatoryReading: documents.filter(
+      (doc) =>
+        doc.workspace_type === "policy" && doc.mandatory_reading && doc.status === "Published",
+    ).length,
   };
 
   return (
@@ -289,7 +272,7 @@ export function DesignerWorkspaceOverview() {
       <PageHeader
         eyebrow="CYTIC Creatives"
         title="Designer Workspace"
-        description="The internal handbook, procedures, tools, and updates designers need to do their best work."
+        description="Policies and shared resources for the design team."
       />
       <div className="mb-6">
         <AttendanceDashboardPanel />
@@ -322,7 +305,7 @@ export function DesignerWorkspaceOverview() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 className="pl-9"
-                placeholder="Search guides, procedures, resources…"
+                placeholder="Search policies and resources…"
                 aria-label="Search Designer Workspace"
               />
             </div>
@@ -378,9 +361,7 @@ export function DesignerWorkspaceOverview() {
               const count =
                 item.type === "resource"
                   ? resources.filter((r) => r.status === "Published").length
-                  : item.type === "notice"
-                    ? visibleNotices.length
-                    : currentDocs.filter((doc) => doc.workspace_type === item.type).length;
+                  : currentDocs.filter((doc) => doc.workspace_type === item.type).length;
               const categoryCount = categories.filter(
                 (category) => category.workspace_type === item.type,
               ).length;
@@ -400,42 +381,6 @@ export function DesignerWorkspaceOverview() {
               );
             })}
           </div>
-
-          {visibleNotices.some((notice) => notice.pinned) && (
-            <Panel title="Pinned notices">
-              <div className="space-y-3">
-                {visibleNotices
-                  .filter((notice) => notice.pinned)
-                  .slice(0, 3)
-                  .map((notice) => (
-                    <article key={notice.id} className="rounded-md border p-3">
-                      <p className="font-medium">{notice.title}</p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                        {notice.message}
-                      </p>
-                    </article>
-                  ))}
-              </div>
-            </Panel>
-          )}
-
-          {learnings.length > 0 && (
-            <Panel title="Recommended learning">
-              <ul className="divide-y">
-                {learnings.map((item) => (
-                  <li key={item.id} className="py-2">
-                    <Link
-                      className="font-medium text-primary hover:underline"
-                      to={routeForType("learning")}
-                    >
-                      {item.title}
-                    </Link>
-                    <p className="text-sm text-muted-foreground">{item.summary}</p>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          )}
 
           {isManager && (
             <Panel
