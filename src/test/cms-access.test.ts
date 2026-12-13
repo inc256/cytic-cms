@@ -49,6 +49,10 @@ describe("CMS role access", () => {
 
   it("normalizes Designer Workspace navigation routes with a trailing slash", () => {
     expect(findCrumbs("/designer-workspace/")).toEqual(["Designer Workspace", "Designer Overview"]);
+    expect(findCrumbs("/designer-workspace/reviews")).toEqual([
+      "Designer Workspace",
+      "Design Review & Approval",
+    ]);
   });
 
   it("includes the dedicated Projects page in Business Analytics", () => {
@@ -161,6 +165,7 @@ describe("CMS role access", () => {
       "/designer-workspace",
       "/designer-workspace/policies",
       "/designer-workspace/resources",
+      "/designer-workspace/reviews",
     ]) {
       expect(canAccessPath("CEO", path)).toBe(true);
       expect(canAccessPath("CONTENT EDITOR", path)).toBe(true);

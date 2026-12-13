@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Bell,
   Settings,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 import { canAccessPath, type CmsRole } from "@/lib/cms-access";
@@ -21,6 +22,7 @@ export type NavGroup = {
   num?: string;
   sections?: { label?: string; items: NavItem[] }[];
 };
+export type MobileNavItem = { title: string; icon: LucideIcon; to: string };
 
 export const NAV: NavGroup[] = [
   { title: "Overview", icon: LayoutDashboard, to: "/" },
@@ -83,6 +85,7 @@ export const NAV: NavGroup[] = [
           { title: "Designer Overview", to: "/designer-workspace" },
           { title: "Rules & Policies", to: "/designer-workspace/policies" },
           { title: "Resources & Templates", to: "/designer-workspace/resources" },
+          { title: "Design Review & Approval", to: "/designer-workspace/reviews" },
         ],
       },
     ],
@@ -94,6 +97,52 @@ export const NAV: NavGroup[] = [
   { title: "General Settings", icon: Settings, to: "/settings" },
   { title: "Notifications", icon: Bell, to: "/notifications" },
 ];
+
+export function mobileNavForRole(role: CmsRole): MobileNavItem[] {
+  const timetable = { title: "Timetable", to: "/timetable", icon: CalendarDays };
+  const attendance = { title: "Attendance", to: "/attendance", icon: Clock3 };
+  const notifications = { title: "Notifications", to: "/notifications", icon: Bell };
+  const overview = { title: "Overview", to: "/", icon: LayoutDashboard };
+
+  switch (role) {
+    case "CEO":
+      return [overview, timetable, attendance, notifications];
+    case "DESIGNER":
+      return [
+        { title: "Overview", to: "/designer-workspace", icon: BookOpen },
+        timetable,
+        attendance,
+        notifications,
+      ];
+    case "CONTENT EDITOR":
+      return [
+        { title: "Services", to: "/website/services", icon: Globe },
+        timetable,
+        attendance,
+        { title: "Reviews", to: "/designer-workspace/reviews", icon: BookOpen },
+        notifications,
+      ];
+    case "FINANCE":
+      return [
+        overview,
+        { title: "Invoices", to: "/analytics/invoices", icon: FileText },
+        timetable,
+        attendance,
+        notifications,
+      ];
+    case "SECRETARY":
+      return [
+        overview,
+        { title: "Reports", to: "/analytics/goals", icon: LineChart },
+        timetable,
+        attendance,
+        notifications,
+      ];
+    case "INVESTOR":
+    case "PARTNER":
+      return [overview, timetable, attendance, notifications];
+  }
+}
 
 export function findCrumbs(path: string): string[] {
   const normalizedPath = path.length > 1 ? path.replace(/\/+$/, "") : path;

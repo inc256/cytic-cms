@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 
 import { isCmsRole } from "@/lib/cms-access";
@@ -7,6 +7,7 @@ import { AuthContext, type AuthContextValue, type AuthState } from "./auth-conte
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
+  const resolvedUserId = useRef<string | null>(null);
   const supabase = getSupabaseClient();
 
   useEffect(() => {
@@ -21,28 +22,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const updateSession = async (user: User | null) => {
       const currentRequest = ++requestId;
       if (!user) {
+        resolvedUserId.current = null;
         setState({ status: "signed-out" });
         return;
       }
 
-      setState({ status: "loading" });
+      if (resolvedUserId.current !== user.id) setState({ status: "loading" });
       const { data, error } = await supabase
         .from("cms_user_roles")
         .select("role")
         .eq("user_id", user.id)
         .maybeSingle();
+      const role = (data as { role?: unknown } | null)?.role;
 
       if (!active || currentRequest !== requestId) return;
       if (error) {
+        resolvedUserId.current = null;
         setState({ status: "role-error", user, message: error.message });
-      } else if (!isCmsRole(data?.role)) {
+      } else if (!isCmsRole(role)) {
+        resolvedUserId.current = null;
         setState({
           status: "role-error",
           user,
           message: "This account has no valid CMS role. Ask an owner to assign one.",
         });
       } else {
-        setState({ status: "signed-in", user, role: data.role });
+        resolvedUserId.current = user.id;
+        setState({ status: "signed-in", user, role });
       }
     };
 

@@ -33,6 +33,7 @@ import { Route as DesignerWorkspacePaletteCreatorRouteImport } from './routes/de
 import { Route as DesignerWorkspacePoliciesRouteImport } from './routes/designer-workspace.policies'
 import { Route as DesignerWorkspaceProceduresRouteImport } from './routes/designer-workspace.procedures'
 import { Route as DesignerWorkspaceResourcesRouteImport } from './routes/designer-workspace.resources'
+import { Route as DesignerWorkspaceReviewsRouteImport } from './routes/designer-workspace.reviews'
 import { Route as WebsiteBlogRouteImport } from './routes/website.blog'
 import { Route as WebsiteInquiriesRouteImport } from './routes/website.inquiries'
 import { Route as WebsitePortfolioRouteImport } from './routes/website.portfolio'
@@ -171,6 +172,12 @@ const DesignerWorkspaceResourcesRoute =
     path: '/designer-workspace/resources',
     getParentRoute: () => rootRouteImport,
   } as any)
+const DesignerWorkspaceReviewsRoute =
+  DesignerWorkspaceReviewsRouteImport.update({
+    id: '/designer-workspace/reviews',
+    path: '/designer-workspace/reviews',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const WebsiteBlogRoute = WebsiteBlogRouteImport.update({
   id: '/website/blog',
   path: '/website/blog',
@@ -242,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/designer-workspace/policies': typeof DesignerWorkspacePoliciesRoute
   '/designer-workspace/procedures': typeof DesignerWorkspaceProceduresRoute
   '/designer-workspace/resources': typeof DesignerWorkspaceResourcesRoute
+  '/designer-workspace/reviews': typeof DesignerWorkspaceReviewsRoute
   '/website/blog': typeof WebsiteBlogRoute
   '/website/inquiries': typeof WebsiteInquiriesRoute
   '/website/portfolio': typeof WebsitePortfolioRoute
@@ -276,6 +284,7 @@ export interface FileRoutesByTo {
   '/designer-workspace/policies': typeof DesignerWorkspacePoliciesRoute
   '/designer-workspace/procedures': typeof DesignerWorkspaceProceduresRoute
   '/designer-workspace/resources': typeof DesignerWorkspaceResourcesRoute
+  '/designer-workspace/reviews': typeof DesignerWorkspaceReviewsRoute
   '/website/blog': typeof WebsiteBlogRoute
   '/website/inquiries': typeof WebsiteInquiriesRoute
   '/website/portfolio': typeof WebsitePortfolioRoute
@@ -312,6 +321,7 @@ export interface FileRoutesById {
   '/designer-workspace/policies': typeof DesignerWorkspacePoliciesRoute
   '/designer-workspace/procedures': typeof DesignerWorkspaceProceduresRoute
   '/designer-workspace/resources': typeof DesignerWorkspaceResourcesRoute
+  '/designer-workspace/reviews': typeof DesignerWorkspaceReviewsRoute
   '/website/blog': typeof WebsiteBlogRoute
   '/website/inquiries': typeof WebsiteInquiriesRoute
   '/website/portfolio': typeof WebsitePortfolioRoute
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/designer-workspace/policies'
     | '/designer-workspace/procedures'
     | '/designer-workspace/resources'
+    | '/designer-workspace/reviews'
     | '/website/blog'
     | '/website/inquiries'
     | '/website/portfolio'
@@ -383,6 +394,7 @@ export interface FileRouteTypes {
     | '/designer-workspace/policies'
     | '/designer-workspace/procedures'
     | '/designer-workspace/resources'
+    | '/designer-workspace/reviews'
     | '/website/blog'
     | '/website/inquiries'
     | '/website/portfolio'
@@ -418,6 +430,7 @@ export interface FileRouteTypes {
     | '/designer-workspace/policies'
     | '/designer-workspace/procedures'
     | '/designer-workspace/resources'
+    | '/designer-workspace/reviews'
     | '/website/blog'
     | '/website/inquiries'
     | '/website/portfolio'
@@ -454,6 +467,7 @@ export interface RootRouteChildren {
   DesignerWorkspacePoliciesRoute: typeof DesignerWorkspacePoliciesRoute
   DesignerWorkspaceProceduresRoute: typeof DesignerWorkspaceProceduresRoute
   DesignerWorkspaceResourcesRoute: typeof DesignerWorkspaceResourcesRoute
+  DesignerWorkspaceReviewsRoute: typeof DesignerWorkspaceReviewsRoute
   WebsiteBlogRoute: typeof WebsiteBlogRoute
   WebsiteInquiriesRoute: typeof WebsiteInquiriesRoute
   WebsitePortfolioRoute: typeof WebsitePortfolioRoute
@@ -634,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignerWorkspaceResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/designer-workspace/reviews': {
+      id: '/designer-workspace/reviews'
+      path: '/designer-workspace/reviews'
+      fullPath: '/designer-workspace/reviews'
+      preLoaderRoute: typeof DesignerWorkspaceReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/website/blog': {
       id: '/website/blog'
       path: '/website/blog'
@@ -737,6 +758,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignerWorkspacePoliciesRoute: DesignerWorkspacePoliciesRoute,
   DesignerWorkspaceProceduresRoute: DesignerWorkspaceProceduresRoute,
   DesignerWorkspaceResourcesRoute: DesignerWorkspaceResourcesRoute,
+  DesignerWorkspaceReviewsRoute: DesignerWorkspaceReviewsRoute,
   WebsiteBlogRoute: WebsiteBlogRoute,
   WebsiteInquiriesRoute: WebsiteInquiriesRoute,
   WebsitePortfolioRoute: WebsitePortfolioRoute,

@@ -5,9 +5,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { AuthProvider } from "@/components/auth/auth-provider";
 
 const authMocks = vi.hoisted(() => {
-  const callbacks: Array<
-    (event: string, session: { user: { id: string } } | null) => void
-  > = [];
+  const callbacks: Array<(event: string, session: { user: { id: string } } | null) => void> = [];
   const maybeSingle = vi.fn();
   const getSession = vi.fn();
   const onAuthStateChange = vi.fn();
@@ -75,5 +73,37 @@ describe("AuthProvider", () => {
 
     await waitFor(() => expect(screen.getByText("signed-in:CEO")).toBeInTheDocument());
     expect(authMocks.maybeSingle).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the app mounted while rechecking the role for the current user", async () => {
+    render(
+      <AuthProvider>
+        <AuthStateProbe />
+      </AuthProvider>,
+    );
+
+    expect(await screen.findByText("signed-in:CEO")).toBeInTheDocument();
+
+    let resolveRole: ((result: { data: { role: string }; error: null }) => void) | undefined;
+    authMocks.maybeSingle.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRole = resolve;
+        }),
+    );
+
+    await act(async () => {
+      authMocks.callbacks[0]?.("SIGNED_IN", { user: authMocks.user });
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText("signed-in:CEO")).toBeInTheDocument();
+    expect(authMocks.maybeSingle).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveRole?.({ data: { role: "CEO" }, error: null });
+    });
+
+    expect(screen.getByText("signed-in:CEO")).toBeInTheDocument();
   });
 });

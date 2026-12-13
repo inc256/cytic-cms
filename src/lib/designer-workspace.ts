@@ -57,6 +57,45 @@ export type WorkspaceResource = {
   created_at: string;
   updated_at: string;
 };
+export const DESIGN_REVIEW_STATUSES = [
+  "Draft",
+  "In review",
+  "Changes requested",
+  "Approved",
+] as const;
+export type DesignReviewStatus = (typeof DESIGN_REVIEW_STATUSES)[number];
+export type WorkspaceDesignReviewRevision = {
+  id: string;
+  review_id: string;
+  revision_number: number;
+  note: string;
+  file_path: string | null;
+  external_url: string | null;
+  submitted_by: string;
+  created_at: string;
+};
+export type WorkspaceDesignReviewComment = {
+  id: string;
+  review_id: string;
+  body: string;
+  author_id: string;
+  created_at: string;
+};
+export type WorkspaceDesignReview = {
+  id: string;
+  title: string;
+  brief: string;
+  status: DesignReviewStatus;
+  created_by: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  revisions: WorkspaceDesignReviewRevision[];
+  comments: WorkspaceDesignReviewComment[];
+};
 export type WorkspaceNotice = {
   id: string;
   title: string;
@@ -173,4 +212,154 @@ export function safeExternalUrl(value: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+export function getWorkspaceVideoEmbedUrl(value: string | null): string | null {
+  const safeUrl = safeExternalUrl(value);
+  if (!safeUrl) return null;
+
+  const url = new URL(safeUrl);
+  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+
+  if (
+    hostname === "youtu.be" ||
+    hostname === "youtube.com" ||
+    hostname === "m.youtube.com" ||
+    hostname === "youtube-nocookie.com"
+  ) {
+    const segments = url.pathname.split("/").filter(Boolean);
+    const videoId =
+      hostname === "youtu.be"
+        ? segments[0]
+        : url.pathname === "/watch"
+          ? url.searchParams.get("v")
+          : ["embed", "shorts", "live", "v"].includes(segments[0] ?? "")
+            ? segments[1]
+            : null;
+
+    return videoId && /^[\w-]{11}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`
+      : null;
+  }
+
+  if (hostname === "vimeo.com" || hostname === "player.vimeo.com") {
+    const segments = url.pathname.split("/").filter(Boolean);
+    const videoSegmentIndex = segments.lastIndexOf("video");
+    const videoId =
+      videoSegmentIndex >= 0 ? segments[videoSegmentIndex + 1] : segments[segments.length - 1];
+    if (!videoId || !/^\d+$/.test(videoId)) return null;
+
+    const embedUrl = new URL(`https://player.vimeo.com/video/${videoId}`);
+    const privacyHash = url.searchParams.get("h");
+    if (privacyHash) embedUrl.searchParams.set("h", privacyHash);
+    embedUrl.searchParams.set("autoplay", "1");
+    return embedUrl.href;
+  }
+
+  return null;
+}
+
+export async function fetchWorkspaceDesignReviews(): Promise<WorkspaceDesignReview[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+
+  const [reviews, revisions, comments] = await Promise.all([
+    supabase.from("cms_design_reviews").select("*").order("updated_at", { ascending: false }),
+    supabase
+      .from("cms_design_review_revisions")
+      .select("*")
+      .order("revision_number", { ascending: false }),
+    supabase.from("cms_design_review_comments").select("*").order("created_at"),
+  ]);
+  if (reviews.error) throw new Error(reviews.error.message);
+  if (revisions.error) throw new Error(revisions.error.message);
+  if (comments.error) throw new Error(comments.error.message);
+
+  const revisionRows = (revisions.data ?? []) as WorkspaceDesignReviewRevision[];
+  const commentRows = (comments.data ?? []) as WorkspaceDesignReviewComment[];
+  return ((reviews.data ?? []) as Omit<WorkspaceDesignReview, "revisions" | "comments">[]).map(
+    (review) => ({
+      ...review,
+      revisions: revisionRows.filter((revision) => revision.review_id === review.id),
+      comments: commentRows.filter((comment) => comment.review_id === review.id),
+    }),
+  );
+}
+
+export async function createWorkspaceDesignReview(input: {
+  title: string;
+  brief: string;
+  note: string;
+  filePath: string | null;
+  externalUrl: string | null;
+  submitForReview: boolean;
+}): Promise<string> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.rpc("create_workspace_design_review", {
+    p_title: input.title,
+    p_brief: input.brief,
+    p_note: input.note,
+    p_file_path: input.filePath,
+    p_external_url: input.externalUrl,
+    p_submit_for_review: input.submitForReview,
+  });
+  if (result.error) throw new Error(result.error.message);
+  if (typeof result.data !== "string")
+    throw new Error("The new design review ID was not returned.");
+  return result.data;
+}
+
+export async function submitWorkspaceDesignReview(reviewId: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.rpc("submit_workspace_design_review", {
+    p_review_id: reviewId,
+  });
+  if (result.error) throw new Error(result.error.message);
+}
+
+export async function submitWorkspaceDesignReviewRevision(input: {
+  reviewId: string;
+  note: string;
+  filePath: string | null;
+  externalUrl: string | null;
+}): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.rpc("submit_workspace_design_review_revision", {
+    p_review_id: input.reviewId,
+    p_note: input.note,
+    p_file_path: input.filePath,
+    p_external_url: input.externalUrl,
+  });
+  if (result.error) throw new Error(result.error.message);
+}
+
+export async function addWorkspaceDesignReviewComment(
+  reviewId: string,
+  body: string,
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.from("cms_design_review_comments").insert({
+    review_id: reviewId,
+    body,
+  });
+  if (result.error) throw new Error(result.error.message);
+}
+
+export async function decideWorkspaceDesignReview(
+  reviewId: string,
+  status: "Changes requested" | "Approved",
+  comment: string,
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const result = await supabase.rpc("decide_workspace_design_review", {
+    p_review_id: reviewId,
+    p_status: status,
+    p_comment: comment,
+  });
+  if (result.error) throw new Error(result.error.message);
 }

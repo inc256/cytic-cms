@@ -14,6 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppSidebar } from "@/components/cms/app-sidebar";
+import { MobileBottomNav } from "@/components/cms/mobile-bottom-nav";
 import { Topbar } from "@/components/cms/topbar";
 import { AuthGate } from "@/components/auth/auth-gate";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -153,9 +154,10 @@ function RootComponent() {
               <AppSidebar />
               <SidebarInset className="min-w-0 bg-background">
                 <Topbar />
-                <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-3 py-4 sm:px-4 sm:py-6 md:px-8 md:py-8">
+                <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-3 pt-4 pb-32 sm:px-4 sm:pt-6 sm:pb-32 md:px-8 md:py-8">
                   <Outlet />
                 </main>
+                <MobileBottomNav />
               </SidebarInset>
             </SidebarProvider>
           </TooltipProvider>

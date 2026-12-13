@@ -42,6 +42,7 @@ export function canAccessPath(role: CmsRole | null, path: string): boolean {
     "/designer-workspace",
     "/designer-workspace/policies",
     "/designer-workspace/resources",
+    "/designer-workspace/reviews",
   ].includes(normalizedPath);
 
   switch (role) {

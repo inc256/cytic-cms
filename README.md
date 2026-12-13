@@ -8,8 +8,33 @@ queries, blog setup and publishing, quote submissions, and CYTIC styling, see
 
 Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_PUBLISHABLE_KEY` for your project. Add these same variables to
-Vercel and redeploy so the production build receives them. The publishable key
-is intended for browser use; never put a service-role key in the frontend.
+your hosting provider's build environment so the production build receives
+them. The publishable key is intended for browser use; never put a service-role
+key in the frontend.
+
+### Cloudflare Workers deployment
+
+The production build uses Nitro's Cloudflare Workers preset. Set
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and, if push reminders are
+enabled, `VITE_WEB_PUSH_PUBLIC_KEY` in the build environment. These `VITE_`
+values are embedded in the browser bundle and must not contain secrets.
+
+For a local Worker preview, run:
+
+```sh
+npm run preview:cloudflare
+```
+
+To publish to Cloudflare Workers, authenticate Wrangler to your Cloudflare
+account, then run:
+
+```sh
+npm run deploy:cloudflare
+```
+
+Both commands build the app first. The preview command runs the built Worker
+locally; the deploy command publishes it to Cloudflare Workers. Nitro generates
+the Wrangler configuration and static asset binding in `.output`.
 
 Run [`supabase/rbac.sql`](./supabase/rbac.sql) in the Supabase SQL Editor. In
 Supabase Authentication settings, turn off email confirmation for the Email
@@ -236,9 +261,19 @@ Run [`supabase/designer-workspace.sql`](./supabase/designer-workspace.sql)
 separately after `supabase/rbac.sql`. It creates the private Designer Workspace
 content tables, versioned reading acknowledgements, optional learning progress,
 and the private `designer-workspace` Storage bucket. Designer Workspace
-navigation currently exposes Rules & Policies and Resources & Templates.
+navigation exposes Rules & Policies, Resources & Templates, and Design Review
+& Approval.
 Uploaded files are private and are made available only through short-lived
 signed URLs after the user's role and content access pass RLS checks.
+
+For design submissions and approvals, run
+[`supabase/designer-review-workflow.sql`](./supabase/designer-review-workflow.sql)
+after the Designer Workspace tables are installed. This adds the Design Review
+& Approval workflow: DESIGNER users can save drafts, submit revisions, and
+discuss feedback; CEO and CONTENT EDITOR users can request changes or approve
+submissions. It also keeps a `title` compatibility field synchronized with
+each resource's existing `name` field for legacy database triggers that expect
+`NEW.title`. Review files remain private and use the existing workspace bucket.
 
 Palette Creator is a browser-only tool within Designer Workspace. Its palette
 state is stored in the current browser's local storage and is not written to

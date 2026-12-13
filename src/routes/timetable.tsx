@@ -303,7 +303,7 @@ function TimetablePage() {
             key={event.id}
             title={event.title}
             onClick={() => selectDate(value)}
-            className="w-full truncate rounded border border-primary/20 bg-primary-subtle px-1.5 py-1 text-left text-[9px] font-medium leading-tight text-primary transition-colors hover:bg-primary/15 sm:max-h-none sm:text-[11px]"
+            className="w-full truncate rounded border border-primary/20 bg-primary-subtle px-1.5 py-1 text-left text-[9px] font-medium leading-tight text-primary transition-colors hover:bg-primary/15 dark:text-primary-foreground sm:max-h-none sm:text-[11px]"
           >
             {event.title}
           </button>
@@ -347,7 +347,7 @@ function TimetablePage() {
       >
         <header className="flex shrink-0 flex-col gap-2 border-b px-3 py-2 sm:gap-4 sm:px-6 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h2 className="min-w-[11rem] font-sans text-xl font-medium tracking-tight text-slate-700">
+            <h2 className="min-w-[11rem] font-sans text-xl font-medium tracking-tight text-foreground">
               {titleForView(view, selectedDateValue)}
             </h2>
             <div className="flex items-center gap-1">
@@ -399,7 +399,7 @@ function TimetablePage() {
                 }}
                 className={`relative py-2 transition-colors ${
                   view === option
-                    ? "text-primary after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:rounded-t after:bg-primary"
+                    ? "text-primary dark:text-primary-foreground after:absolute after:-bottom-px after:left-0 after:h-0.5 after:w-full after:rounded-t after:bg-primary"
                     : "hover:text-foreground"
                 }`}
               >
@@ -409,7 +409,7 @@ function TimetablePage() {
           </div>
         </header>
 
-        <div className="flex shrink-0 items-center justify-between border-b bg-slate-50/70 px-3 py-1.5 text-[11px] text-muted-foreground sm:px-6 sm:py-2.5 sm:text-xs">
+        <div className="flex shrink-0 items-center justify-between border-b bg-muted/50 px-3 py-1.5 text-[11px] text-muted-foreground sm:px-6 sm:py-2.5 sm:text-xs">
           <span>
             {pushSupported && pushConfigured
               ? pushEnabled
@@ -427,11 +427,11 @@ function TimetablePage() {
           {!loading && !error && (
             <>
               {view !== "year" && (
-                <div className="grid grid-cols-7 border-b bg-slate-50/70">
+                <div className="grid grid-cols-7 border-b bg-muted/50">
                   {WEEKDAYS.map((day) => (
                     <div
                       key={day}
-                      className="px-1 py-2.5 text-center text-[11px] font-medium text-slate-500 sm:py-3 sm:text-xs"
+                      className="px-1 py-2.5 text-center text-[11px] font-medium text-muted-foreground sm:py-3 sm:text-xs"
                     >
                       {day}
                     </div>
@@ -450,8 +450,8 @@ function TimetablePage() {
                         key={key}
                         onClick={(event) => openDayCard(key, event.currentTarget)}
                         className={`min-h-0 cursor-pointer overflow-hidden border-b border-r p-1 transition-colors sm:p-2 ${
-                          inMonth ? "bg-card" : "bg-slate-50/50"
-                        } ${key === selectedDate ? "bg-primary-subtle/70" : "hover:bg-slate-50"}`}
+                          inMonth ? "bg-card" : "bg-muted/30"
+                        } ${key === selectedDate ? "bg-primary-subtle/70" : "hover:bg-accent"}`}
                       >
                         <button
                           type="button"
@@ -461,10 +461,10 @@ function TimetablePage() {
                             isToday
                               ? "bg-primary font-semibold text-primary-foreground"
                               : key === selectedDate
-                                ? "bg-primary-subtle text-primary"
+                                ? "bg-primary-subtle text-primary dark:text-primary-foreground"
                                 : inMonth
-                                  ? "text-slate-700"
-                                  : "text-slate-400"
+                                  ? "text-foreground"
+                                  : "text-muted-foreground"
                           }`}
                         >
                           {date.getDate()}
@@ -497,7 +497,7 @@ function TimetablePage() {
                           className={`mb-2 flex items-center gap-1.5 rounded-full px-1.5 py-1 text-xs font-medium ${
                             key === getTimetableToday()
                               ? "bg-primary text-primary-foreground"
-                              : "text-slate-700 hover:bg-primary-subtle"
+                              : "text-foreground hover:bg-accent"
                           }`}
                         >
                           <span className="hidden sm:inline">
@@ -522,12 +522,12 @@ function TimetablePage() {
                         className={`grid size-10 place-items-center rounded-full text-sm font-semibold ${
                           selectedDate === getTimetableToday()
                             ? "bg-primary text-primary-foreground"
-                            : "bg-primary-subtle text-primary"
+                            : "bg-primary-subtle text-primary dark:text-primary-foreground"
                         }`}
                       >
                         {selectedDateValue.getDate()}
                       </span>
-                      <p className="text-sm font-medium text-slate-700">
+                      <p className="text-sm font-medium text-foreground">
                         {displayDate(selectedDate)}
                       </p>
                     </div>
@@ -561,7 +561,7 @@ function TimetablePage() {
                           selected ? "border-primary/40 bg-primary-subtle/70" : "bg-card"
                         }`}
                       >
-                        <span className="font-medium text-slate-700">
+                        <span className="font-medium text-foreground">
                           {monthDate.toLocaleDateString(undefined, { month: "long" })}
                         </span>
                         <span className="mt-1 block text-xs text-muted-foreground">
@@ -591,7 +591,7 @@ function TimetablePage() {
             className="max-h-[min(70vh,28rem)] w-[min(26rem,calc(100vw-1rem))] overflow-y-auto"
           >
             <div className="mb-3 flex items-center gap-2">
-              <CalendarDays className="size-4 text-primary" />
+              <CalendarDays className="size-4 text-primary dark:text-primary-foreground" />
               <h3 className="min-w-0 flex-1 text-sm font-semibold text-foreground">
                 Activities for {displayDate(selectedDate)}
               </h3>
@@ -611,7 +611,7 @@ function TimetablePage() {
               <ul className="divide-y">
                 {selectedEvents.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-start gap-3 py-3 first:pt-0">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary dark:text-primary-foreground">
                       {item.is_pinned ? <Pin className="size-4" /> : <PinOff className="size-4" />}
                     </span>
                     <div className="min-w-0 flex-1">

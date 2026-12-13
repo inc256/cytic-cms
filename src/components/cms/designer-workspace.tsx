@@ -6,6 +6,7 @@ import {
   Check,
   ExternalLink,
   Pencil,
+  Play,
   Plus,
   Search,
   Trash2,
@@ -25,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getSupabaseClient } from "@/lib/supabase";
 import {
   deleteWorkspaceRow,
+  getWorkspaceVideoEmbedUrl,
   getWorkspaceFileUrl,
   removeWorkspaceFiles,
   safeExternalUrl,
@@ -68,6 +70,110 @@ function useWorkspaceAuth() {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+const RESOURCE_STATUS_CLASSES: Record<WorkspaceStatus, string> = {
+  Draft: "bg-muted text-muted-foreground",
+  "In review": "bg-warning-subtle text-warning",
+  Published: "bg-success-subtle text-success",
+  Archived: "bg-destructive-subtle text-destructive",
+};
+
+function ResourceThumbnail({ resource }: { resource: WorkspaceResource }) {
+  const [preview, setPreview] = useState<{ path: string; url: string } | null>(null);
+  const [failedPath, setFailedPath] = useState<string | null>(null);
+  const videoEmbedUrl = getWorkspaceVideoEmbedUrl(resource.external_url);
+  const [playingVideoUrl, setPlayingVideoUrl] = useState<string | null>(null);
+  const isPlaying = videoEmbedUrl !== null && playingVideoUrl === videoEmbedUrl;
+
+  useEffect(() => {
+    let active = true;
+    const path = resource.preview_path;
+    if (!path) return;
+
+    void getWorkspaceFileUrl(path)
+      .then((url) => {
+        if (active) setPreview({ path, url });
+      })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        setFailedPath(path);
+        toast.error(`Could not load resource preview: ${errorMessage(cause)}`);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [resource.preview_path]);
+
+  const previewUrl =
+    resource.preview_path && preview?.path === resource.preview_path ? preview.url : null;
+  const previewFailed = resource.preview_path !== null && failedPath === resource.preview_path;
+
+  return (
+    <div className="relative aspect-[16/9] overflow-hidden border-b bg-gradient-to-br from-primary-subtle via-muted to-accent">
+      {videoEmbedUrl && isPlaying ? (
+        <iframe
+          src={videoEmbedUrl}
+          title={`${resource.name} video`}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="absolute inset-0 size-full border-0"
+        />
+      ) : previewUrl && !previewFailed ? (
+        <img
+          src={previewUrl}
+          alt={`${resource.name} thumbnail`}
+          loading="lazy"
+          onError={() => {
+            setFailedPath(resource.preview_path);
+            toast.error(`The preview image for "${resource.name}" could not be displayed.`);
+          }}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 grid place-items-center bg-gradient-to-br from-primary-subtle via-muted to-accent"
+        >
+          <span className="grid size-16 place-items-center rounded-2xl border bg-card/80 text-primary shadow-soft dark:text-primary-foreground">
+            <BookOpen className="size-7" />
+          </span>
+        </div>
+      )}
+      {videoEmbedUrl && (
+        <button
+          type="button"
+          aria-label={
+            isPlaying
+              ? `Stop video preview for ${resource.name}`
+              : `Play video preview for ${resource.name}`
+          }
+          onClick={() => setPlayingVideoUrl(isPlaying ? null : videoEmbedUrl)}
+          className={`absolute grid place-items-center transition-colors ${
+            isPlaying
+              ? "bottom-3 right-3 z-20 size-10 rounded-full bg-black/70 text-white hover:bg-black"
+              : "inset-0 z-10 bg-black/10 text-white hover:bg-black/20"
+          }`}
+        >
+          {isPlaying ? (
+            <X className="size-5" />
+          ) : (
+            <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">
+              <Play className="size-5 fill-current" />
+            </span>
+          )}
+        </button>
+      )}
+      <span
+        className={`absolute right-3 top-3 z-30 rounded-full px-2.5 py-1 text-[11px] font-medium shadow-sm ${RESOURCE_STATUS_CLASSES[resource.status]}`}
+      >
+        {resource.status}
+      </span>
+    </div>
+  );
 }
 
 function routeForType(type: WorkspaceType) {
@@ -1233,6 +1339,7 @@ export function WorkspaceResourceLibrary() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<WorkspaceResource | null>(null);
   const [saving, setSaving] = useState(false);
@@ -1347,10 +1454,13 @@ export function WorkspaceResourceLibrary() {
       setSaving(false);
     }
   };
-  const filtered = rows.filter((row) =>
-    `${row.name} ${row.description} ${row.resource_type}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
+  const visibleRows = rows.filter((row) => isManager || row.status === "Published");
+  const filtered = visibleRows.filter(
+    (row) =>
+      `${row.name} ${row.description} ${row.resource_type}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
+      (categoryFilter === "all" || row.category_id === categoryFilter),
   );
   const addCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1391,7 +1501,7 @@ export function WorkspaceResourceLibrary() {
     <>
       <PageHeader
         title="Resources & Templates"
-        description="Approved templates, brand assets, specifications, and learning links."
+        description="Browse approved files, YouTube and Vimeo videos, templates, and trusted web resources."
         actions={
           isManager ? (
             <Button
@@ -1409,47 +1519,99 @@ export function WorkspaceResourceLibrary() {
       <State loading={loading} error={error} retry={() => void load()} />
       {!loading && !error && (
         <div className="space-y-4">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="pl-9"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search resources"
-              aria-label="Search resources"
-            />
-          </div>
+          <section className="rounded-xl border bg-card p-4 shadow-soft sm:p-5">
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_15rem] md:items-end">
+              <div>
+                <label
+                  htmlFor="resource-search"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
+                >
+                  Search library
+                </label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="resource-search"
+                    className="pl-9"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search by name, type, or description"
+                    aria-label="Search resources"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="resource-category-filter"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
+                >
+                  Category
+                </label>
+                <select
+                  id="resource-category-filter"
+                  value={categoryFilter}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <option value="all">All categories</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+              Showing {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
+            </p>
+          </section>
           {isManager && (
-            <form onSubmit={(event) => void addCategory(event)} className="flex max-w-lg gap-2">
-              <Input
-                value={newCategory}
-                onChange={(event) => setNewCategory(event.target.value)}
-                placeholder="New resource category"
-                aria-label="New resource category"
-                required
-              />
-              <Button type="submit" variant="outline" size="sm">
-                <Plus className="size-4" /> Category
-              </Button>
-            </form>
+            <section className="space-y-3 rounded-xl border bg-card p-4 shadow-soft sm:p-5">
+              <div>
+                <h2 className="text-sm font-semibold">Organize the library</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Add or manage categories to keep team resources easy to browse.
+                </p>
+              </div>
+              <form onSubmit={(event) => void addCategory(event)} className="flex max-w-lg gap-2">
+                <Input
+                  value={newCategory}
+                  onChange={(event) => setNewCategory(event.target.value)}
+                  placeholder="New category name"
+                  aria-label="New resource category"
+                  required
+                />
+                <Button type="submit" variant="outline" size="sm">
+                  <Plus className="size-4" /> Add category
+                </Button>
+              </form>
+              <WorkspaceCategoryControls categories={categories} onChanged={load} />
+            </section>
           )}
-          {isManager && <WorkspaceCategoryControls categories={categories} onChanged={load} />}
           {filtered.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered
-                .filter((item) => isManager || item.status === "Published")
-                .map((item) => (
-                  <article key={item.id} className="rounded-lg border bg-card p-5">
-                    <p className="text-xs text-muted-foreground">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((item) => (
+                <article
+                  key={item.id}
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+                >
+                  <ResourceThumbnail resource={item} />
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       {categories.find((category) => category.id === item.category_id)?.name ??
                         item.resource_type}
                     </p>
-                    <h2 className="mt-1 font-display font-semibold">{item.name}</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {item.status} · updated {textDate(item.updated_at)}
+                    <h2 className="mt-1 font-display text-lg font-semibold leading-snug text-card-foreground">
+                      {item.name}
+                    </h2>
+                    <p className="mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-relaxed text-muted-foreground">
+                      {item.description || "No description provided."}
                     </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      Updated {textDate(item.updated_at)}
+                    </p>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       {item.file_path && (
                         <Button
                           size="sm"
@@ -1471,7 +1633,7 @@ export function WorkspaceResourceLibrary() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            Open link <ExternalLink className="size-4" />
+                            Open material <ExternalLink className="size-4" />
                           </a>
                         </Button>
                       )}
@@ -1534,13 +1696,26 @@ export function WorkspaceResourceLibrary() {
                         </Button>
                       )}
                     </div>
-                  </article>
-                ))}
+                  </div>
+                </article>
+              ))}
             </div>
           ) : (
-            <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
-              No published resources are available.
-            </p>
+            <div className="rounded-xl border border-dashed bg-card px-6 py-12 text-center shadow-soft">
+              <span className="mx-auto grid size-12 place-items-center rounded-xl bg-primary-subtle text-primary dark:text-primary-foreground">
+                <BookOpen className="size-6" />
+              </span>
+              <h2 className="mt-4 font-display font-semibold">
+                {query || categoryFilter !== "all"
+                  ? "No resources match these filters"
+                  : "No published resources yet"}
+              </h2>
+              <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+                {query || categoryFilter !== "all"
+                  ? "Try another search or category to find what you need."
+                  : "Approved templates, brand assets, specifications, and learning links will appear here."}
+              </p>
+            </div>
           )}
         </div>
       )}
@@ -1583,7 +1758,7 @@ export function WorkspaceResourceLibrary() {
                 <Input
                   name="resource_type"
                   defaultValue={editing?.resource_type}
-                  placeholder="Template, Brand asset, Link…"
+                  placeholder="Video, Tutorial, Template, Brand asset…"
                   required
                 />
               </Label>
@@ -1610,8 +1785,17 @@ export function WorkspaceResourceLibrary() {
                 <Input name="preview" type="file" accept="image/*" />
               </Label>
               <Label>
-                Or approved external URL
-                <Input name="external_url" type="url" defaultValue={editing?.external_url ?? ""} />
+                External material link
+                <Input
+                  name="external_url"
+                  type="url"
+                  defaultValue={editing?.external_url ?? ""}
+                  placeholder="YouTube, Vimeo, Google Drive, or website URL"
+                />
+                <span className="block text-xs font-normal text-muted-foreground">
+                  Video links can be previewed here. Other HTTP/HTTPS links open as external
+                  materials.
+                </span>
               </Label>
               {isCeo && (
                 <Label>

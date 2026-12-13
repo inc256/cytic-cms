@@ -58,7 +58,7 @@ export function TimetableDashboardPanel() {
         <ul className="divide-y">
           {events.map((event) => (
             <li key={event.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary">
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-primary-subtle text-primary dark:text-primary-foreground">
                 <CalendarDays className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
