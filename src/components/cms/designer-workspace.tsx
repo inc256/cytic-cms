@@ -32,6 +32,7 @@ import {
   safeExternalUrl,
   saveWorkspaceRow,
   uploadWorkspaceFile,
+  WORKSPACE_FILE_ACCEPT,
   isWorkspaceStatus,
   type WorkspaceAcknowledgement,
   type WorkspaceCategory,
@@ -1772,7 +1773,7 @@ export function WorkspaceResourceLibrary() {
                 <Input
                   name="file"
                   type="file"
-                  accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png,.webp,.gif,.svg"
+                  accept={WORKSPACE_FILE_ACCEPT}
                 />
               </Label>
               {editing?.preview_path && (

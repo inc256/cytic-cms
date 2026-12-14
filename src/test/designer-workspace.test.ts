@@ -1,6 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { getWorkspaceVideoEmbedUrl } from "@/lib/designer-workspace";
+import {
+  getWorkspaceVideoEmbedUrl,
+  isWorkspaceFileAllowed,
+  WORKSPACE_FILE_ACCEPT,
+} from "@/lib/designer-workspace";
+
+describe("workspace file uploads", () => {
+  it.each([
+    ["README.md", "text/markdown"],
+    ["notes.txt", "text/plain"],
+    ["component.tsx", ""],
+    ["main.py", ""],
+    ["schema.sql", "application/sql"],
+  ])("allows text and programming file %s", (fileName, mimeType) => {
+    expect(isWorkspaceFileAllowed(fileName, mimeType)).toBe(true);
+  });
+
+  it("does not allow executable or other unsupported extensions", () => {
+    expect(isWorkspaceFileAllowed("malware.exe", "application/octet-stream")).toBe(false);
+  });
+
+  it("includes text and programming extensions in the file input accept list", () => {
+    expect(WORKSPACE_FILE_ACCEPT).toContain(".txt");
+    expect(WORKSPACE_FILE_ACCEPT).toContain(".md");
+    expect(WORKSPACE_FILE_ACCEPT).toContain(".tsx");
+    expect(WORKSPACE_FILE_ACCEPT).toContain(".py");
+  });
+});
 
 describe("workspace video embeds", () => {
   it.each([

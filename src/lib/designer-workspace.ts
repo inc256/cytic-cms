@@ -157,6 +157,14 @@ const allowedMimeTypes = new Set([
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   "application/vnd.ms-excel",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/json",
+  "application/xml",
+  "application/javascript",
+  "application/typescript",
+  "application/x-httpd-php",
+  "application/x-python-code",
+  "application/x-sh",
+  "application/x-yaml",
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -164,8 +172,120 @@ const allowedMimeTypes = new Set([
   "image/svg+xml",
 ]);
 
+const allowedTextExtensions = new Set([
+  ".txt",
+  ".md",
+  ".markdown",
+  ".csv",
+  ".tsv",
+  ".json",
+  ".jsonc",
+  ".yaml",
+  ".yml",
+  ".xml",
+  ".toml",
+  ".ini",
+  ".cfg",
+  ".conf",
+  ".log",
+  ".env",
+  ".sql",
+  ".html",
+  ".htm",
+  ".css",
+  ".scss",
+  ".sass",
+  ".less",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".ts",
+  ".tsx",
+  ".vue",
+  ".svelte",
+  ".py",
+  ".pyw",
+  ".java",
+  ".kt",
+  ".kts",
+  ".c",
+  ".h",
+  ".cc",
+  ".cpp",
+  ".cxx",
+  ".hpp",
+  ".hxx",
+  ".cs",
+  ".php",
+  ".phtml",
+  ".rb",
+  ".go",
+  ".rs",
+  ".swift",
+  ".scala",
+  ".sc",
+  ".dart",
+  ".r",
+  ".pl",
+  ".pm",
+  ".lua",
+  ".groovy",
+  ".gradle",
+  ".sh",
+  ".bash",
+  ".zsh",
+  ".fish",
+  ".ps1",
+  ".bat",
+  ".cmd",
+  ".dockerfile",
+  ".gitignore",
+  ".gitattributes",
+  ".editorconfig",
+]);
+
+const allowedTextBaseNames = new Set([
+  "dockerfile",
+  "makefile",
+  "gemfile",
+  "rakefile",
+]);
+
+export const WORKSPACE_FILE_ACCEPT = [
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".ppt",
+  ".pptx",
+  ".xls",
+  ".xlsx",
+  ".zip",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".svg",
+  ...[...allowedTextExtensions].sort(),
+].join(",");
+
+export function isWorkspaceFileAllowed(fileName: string, mimeType: string): boolean {
+  const lowerName = fileName.toLowerCase();
+  const baseName = lowerName.split(/[\\/]/).pop() ?? lowerName;
+  const dotIndex = lowerName.lastIndexOf(".");
+  const extension = dotIndex >= 0 ? lowerName.slice(dotIndex) : "";
+  return (
+    allowedMimeTypes.has(mimeType.toLowerCase()) ||
+    allowedTextExtensions.has(extension) ||
+    allowedTextBaseNames.has(baseName) ||
+    mimeType.toLowerCase().startsWith("text/")
+  );
+}
+
 export async function uploadWorkspaceFile(file: File) {
-  if (!allowedMimeTypes.has(file.type)) throw new Error("This file type is not allowed.");
+  if (!isWorkspaceFileAllowed(file.name, file.type))
+    throw new Error("This file type is not allowed.");
   if (file.size > 20 * 1024 * 1024) throw new Error("Files must be 20 MB or smaller.");
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error("Supabase is not configured.");
