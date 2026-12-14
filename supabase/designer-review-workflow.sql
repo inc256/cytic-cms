@@ -64,9 +64,18 @@ create trigger a_cms_sync_workspace_resource_title
   before insert or update on public.cms_workspace_resources
   for each row execute function public.sync_cms_workspace_resource_title();
 
-insert into storage.buckets (id, name, public)
-values ('designer-workspace', 'designer-workspace', false)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'designer-workspace',
+  'designer-workspace',
+  false,
+  20971520,
+  null
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = 20971520,
+    allowed_mime_types = null;
 
 create table if not exists public.cms_design_reviews (
   id uuid primary key default gen_random_uuid(),
