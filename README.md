@@ -32,9 +32,12 @@ account, then run:
 npm run deploy:cloudflare
 ```
 
-Both commands build the app first. The preview command runs the built Worker
-locally; the deploy command publishes it to Cloudflare Workers. Nitro generates
-the Wrangler configuration and static asset binding in `.output`.
+Both commands build the app first and use [`wrangler.jsonc`](./wrangler.jsonc)
+for the Worker entry point, compatibility flags, static assets, and public
+Supabase settings. Vite uses the same Supabase values during the build, with
+Cloudflare build environment variables taking precedence. The preview command
+runs the built Worker locally; the deploy command publishes it to Cloudflare
+Workers.
 
 Run [`supabase/rbac.sql`](./supabase/rbac.sql) in the Supabase SQL Editor. In
 Supabase Authentication settings, turn off email confirmation for the Email

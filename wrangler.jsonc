@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inc256-cytic-cms",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public"
+  },
+  "no_bundle": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.mjs", "**/*.js"]
+    }
+  ],
+  "vars": {
+    "VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-EFL_HAaO3iuvfoU17135g_CPabKvIE",
+    "VITE_SUPABASE_URL": "https://skdjvphgczemfksypzwo.supabase.co"
+  }
+}
