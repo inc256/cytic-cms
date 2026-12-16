@@ -7,9 +7,11 @@ type TimetableEvent = {
   title: string;
   description: string | null;
   activity_date: string;
+  audience_roles: string[];
 };
 
 type PushSubscription = {
+  user_id: string;
   endpoint: string;
   p256dh: string;
   auth: string;
@@ -48,9 +50,40 @@ Deno.serve(async (request) => {
   let sent = 0;
   let retrying = 0;
   for (const event of (events ?? []) as TimetableEvent[]) {
+    const recipientRoles = Array.from(new Set([...event.audience_roles, "CEO"]));
+    const { data: roleAssignments, error: roleError } = await supabase
+      .from("cms_user_roles")
+      .select("user_id")
+      .in("role", recipientRoles);
+
+    if (roleError) {
+      console.error(`Could not load roles for event ${event.id}:`, roleError.message);
+      retrying += 1;
+      continue;
+    }
+
+    const recipientIds = Array.from(
+      new Set((roleAssignments ?? []).map((assignment) => assignment.user_id as string)),
+    );
+    if (recipientIds.length === 0) {
+      const { error: markError } = await supabase
+        .from("cms_timetable_events")
+        .update({ reminder_sent_at: new Date().toISOString(), reminder_claimed_at: null })
+        .eq("id", event.id)
+        .is("reminder_sent_at", null);
+      if (markError) {
+        console.error(`Could not mark reminder ${event.id} as sent:`, markError.message);
+        retrying += 1;
+      } else {
+        sent += 1;
+      }
+      continue;
+    }
+
     const { data: subscriptions, error: subscriptionError } = await supabase
       .from("cms_push_subscriptions")
-      .select("endpoint,p256dh,auth");
+      .select("user_id,endpoint,p256dh,auth")
+      .in("user_id", recipientIds);
 
     if (subscriptionError) {
       console.error(

@@ -90,7 +90,7 @@ export const NAV: NavGroup[] = [
       },
     ],
   },
-  { title: "Timetable", icon: CalendarDays, to: "/timetable" },
+  { title: "Scheduler", icon: CalendarDays, to: "/timetable" },
   { title: "Attendance", icon: Clock3, to: "/attendance" },
   { title: "Users & Permissions", num: "04", icon: Users, to: "/users" },
   { title: "Team", num: "05", icon: ContactRound, to: "/team" },
@@ -99,7 +99,7 @@ export const NAV: NavGroup[] = [
 ];
 
 export function mobileNavForRole(role: CmsRole): MobileNavItem[] {
-  const timetable = { title: "Timetable", to: "/timetable", icon: CalendarDays };
+  const timetable = { title: "Scheduler", to: "/timetable", icon: CalendarDays };
   const attendance = { title: "Attendance", to: "/attendance", icon: Clock3 };
   const notifications = { title: "Notifications", to: "/notifications", icon: Bell };
   const overview = { title: "Overview", to: "/", icon: LayoutDashboard };

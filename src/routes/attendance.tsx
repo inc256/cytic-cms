@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { useAttendanceSnapshot } from "@/hooks/use-attendance";
 import {
+  formatAttendanceTimestamp,
   recordAttendanceCheckIn,
   recordAttendanceCheckOut,
   summarizeAttendance,
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/attendance")({
 });
 
 function formatTimestamp(value: string | null) {
-  return value ? new Date(value).toLocaleString() : "—";
+  return value ? formatAttendanceTimestamp(value) : "—";
 }
 
 function formatDuration(start: string, end: string | null) {

@@ -38,11 +38,11 @@ export function TimetableDashboardPanel() {
 
   return (
     <Panel
-      title="Team timetable"
+      title="Scheduler"
       description={`Upcoming activities · Uganda time`}
       actions={
         <Button size="sm" variant="outline" asChild>
-          <Link to="/timetable">View timetable</Link>
+          <Link to="/timetable">Open scheduler</Link>
         </Button>
       }
     >

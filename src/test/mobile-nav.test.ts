@@ -9,7 +9,7 @@ describe("mobile navigation", () => {
 
     expect(items.map((item) => item.title)).toEqual([
       "Overview",
-      "Timetable",
+      "Scheduler",
       "Attendance",
       "Notifications",
     ]);

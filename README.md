@@ -173,12 +173,19 @@ in Supabase; it does not enable employee self-service or biometric attendance.
 ### Team timetable and push reminders
 
 Run [`supabase/timetable.sql`](./supabase/timetable.sql) after
-[`supabase/rbac.sql`](./supabase/rbac.sql). The CEO can create, pin, unpin, and
-delete dated activities. Signed-in team members can view pinned activities on
-the Timetable page, their dashboard, and Designer Overview. Dates and daily
-reminders use Africa/Kampala time; push reminders are scheduled for the start
-of each activity date. Browser notifications require an opt-in subscription on
-each device.
+[`supabase/rbac.sql`](./supabase/rbac.sql). Apply
+[`supabase/timetable-scheduler-updates.sql`](./supabase/timetable-scheduler-updates.sql)
+after it to add role visibility and completion tracking. If the notification
+feed is installed, run [`supabase/notifications.sql`](./supabase/notifications.sql)
+before the updates script so existing timetable notifications also respect each
+plan's audience. The CEO can create and edit plans, choose which CMS roles can
+see a published plan, and mark past plans done or not done. Signed-in team
+members see published plans that include one of their roles on the Scheduler
+page, their dashboard, and Designer Overview. Dates and daily reminders use
+Africa/Kampala time; push reminders are scheduled for the start of each activity
+date and delivered only to subscribers whose roles can see that plan. Completed
+plans do not trigger reminders. Browser notifications require an opt-in
+subscription on each device.
 
 ### Notifications
 

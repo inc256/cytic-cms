@@ -1,5 +1,7 @@
 import { getSupabaseClient } from "@/lib/supabase";
 
+export const ATTENDANCE_TIME_ZONE = "Africa/Kampala";
+
 export type AttendanceSession = {
   id: string;
   user_id: string;
@@ -52,6 +54,12 @@ export type AttendanceSummary = {
   daysPresent: number;
   hoursRecorded: number;
 };
+
+export function formatAttendanceTimestamp(value: string): string {
+  return `${new Date(value).toLocaleString(undefined, {
+    timeZone: ATTENDANCE_TIME_ZONE,
+  })} EAT`;
+}
 
 const SESSION_COLUMNS = "id,user_id,checked_in_at,checked_in_by,checked_out_at,checked_out_by";
 

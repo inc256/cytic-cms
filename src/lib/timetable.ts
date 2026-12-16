@@ -1,4 +1,5 @@
 import { getSupabaseClient } from "@/lib/supabase";
+import type { CmsRole } from "@/lib/cms-access";
 
 export const TIMETABLE_TIME_ZONE = "Africa/Kampala";
 
@@ -8,6 +9,8 @@ export type TimetableEvent = {
   description: string | null;
   activity_date: string;
   is_pinned: boolean;
+  audience_roles: CmsRole[];
+  is_completed: boolean;
   created_at: string;
   reminder_sent_at: string | null;
 };
@@ -41,6 +44,10 @@ export function getTimetableToday(now = new Date()): string {
   return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 }
 
+export function isTimetableEventPast(activityDate: string, today = getTimetableToday()): boolean {
+  return activityDate < today;
+}
+
 export function fromVapidBase64Url(value: string): Uint8Array<ArrayBuffer> {
   const paddingStart = value.indexOf("=");
   const encoded = paddingStart === -1 ? value : value.slice(0, paddingStart);
@@ -68,16 +75,17 @@ export function fromVapidBase64Url(value: string): Uint8Array<ArrayBuffer> {
 }
 
 export async function fetchTimetableEvents(
-  fromDate = getTimetableToday(),
+  fromDate: string | null = getTimetableToday(),
 ): Promise<TimetableEvent[]> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error("Supabase is not configured.");
-  const { data, error } = await supabase
+  let query = supabase
     .from("cms_timetable_events")
-    .select("id,title,description,activity_date,is_pinned,created_at,reminder_sent_at")
-    .gte("activity_date", fromDate)
-    .order("activity_date")
-    .order("created_at");
+    .select(
+      "id,title,description,activity_date,is_pinned,audience_roles,is_completed,created_at,reminder_sent_at",
+    );
+  if (fromDate) query = query.gte("activity_date", fromDate);
+  const { data, error } = await query.order("activity_date").order("created_at");
   if (error) throw new Error(error.message);
   return (data ?? []) as TimetableEvent[];
 }
@@ -88,6 +96,7 @@ export async function createTimetableEvent(input: {
   activityDate: string;
   createdBy: string;
   isPinned: boolean;
+  audienceRoles: CmsRole[];
 }): Promise<void> {
   const supabase = getSupabaseClient();
   if (!supabase) throw new Error("Supabase is not configured.");
@@ -98,7 +107,33 @@ export async function createTimetableEvent(input: {
     activity_date: input.activityDate,
     created_by: input.createdBy,
     is_pinned: input.isPinned,
+    audience_roles: input.audienceRoles,
   });
+  if (error) throw new Error(error.message);
+}
+
+export async function updateTimetableEvent(
+  id: string,
+  input: {
+    title: string;
+    description: string;
+    activityDate: string;
+    isPinned: boolean;
+    audienceRoles: CmsRole[];
+  },
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const table = supabase.from("cms_timetable_events") as unknown as MutationTable;
+  const { error } = await table
+    .update({
+      title: input.title.trim(),
+      description: input.description.trim() || null,
+      activity_date: input.activityDate,
+      is_pinned: input.isPinned,
+      audience_roles: input.audienceRoles,
+    })
+    .eq("id", id);
   if (error) throw new Error(error.message);
 }
 
@@ -107,6 +142,14 @@ export async function setTimetableEventPinned(id: string, isPinned: boolean): Pr
   if (!supabase) throw new Error("Supabase is not configured.");
   const table = supabase.from("cms_timetable_events") as unknown as MutationTable;
   const { error } = await table.update({ is_pinned: isPinned }).eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function setTimetableEventCompleted(id: string, isCompleted: boolean): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const table = supabase.from("cms_timetable_events") as unknown as MutationTable;
+  const { error } = await table.update({ is_completed: isCompleted }).eq("id", id);
   if (error) throw new Error(error.message);
 }
 

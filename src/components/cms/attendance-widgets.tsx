@@ -4,14 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/cms/primitives";
 import { useAttendanceSnapshot } from "@/hooks/use-attendance";
 import {
+  formatAttendanceTimestamp,
   summarizeAttendance,
   type EmployeeAttendanceSnapshot,
   type OfficePresence,
 } from "@/lib/attendance";
-
-function timestamp(value: string) {
-  return new Date(value).toLocaleString();
-}
 
 function MyAttendancePanel({ snapshot }: { snapshot: EmployeeAttendanceSnapshot }) {
   const summary = summarizeAttendance(snapshot.monthSessions);
@@ -27,7 +24,7 @@ function MyAttendancePanel({ snapshot }: { snapshot: EmployeeAttendanceSnapshot 
           </Badge>
           {snapshot.openSession && (
             <p className="mt-2 text-sm text-muted-foreground">
-              Checked in {timestamp(snapshot.openSession.checked_in_at)}
+              Checked in {formatAttendanceTimestamp(snapshot.openSession.checked_in_at)}
             </p>
           )}
         </div>
@@ -67,7 +64,7 @@ export function OfficePresencePanel({ people }: { people: OfficePresence[] }) {
                 )}
               </div>
               <span className="text-xs text-muted-foreground">
-                Since {timestamp(person.checked_in_at)}
+                Since {formatAttendanceTimestamp(person.checked_in_at)}
               </span>
             </li>
           ))}
@@ -135,7 +132,7 @@ export function AttendanceDashboardPanel() {
                     )}
                   </div>
                   <span className="text-xs text-muted-foreground">
-                    Since {timestamp(session.checked_in_at)}
+                    Since {formatAttendanceTimestamp(session.checked_in_at)}
                   </span>
                 </li>
               );

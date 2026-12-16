@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { OfficePresencePanel } from "@/components/cms/attendance-widgets";
-import { summarizeAttendance, type AttendanceSession } from "@/lib/attendance";
+import {
+  formatAttendanceTimestamp,
+  summarizeAttendance,
+  type AttendanceSession,
+} from "@/lib/attendance";
 
 function session(id: string, checkedIn: Date, checkedOut: Date | null): AttendanceSession {
   return {
@@ -16,6 +20,11 @@ function session(id: string, checkedIn: Date, checkedOut: Date | null): Attendan
 }
 
 describe("attendance", () => {
+  it("formats timestamps in Kampala time and labels the timezone", () => {
+    expect(formatAttendanceTimestamp("2026-12-15T20:06:20.149Z")).toContain("11:06:20 PM EAT");
+    expect(formatAttendanceTimestamp("2026-12-15T06:44:47.405Z")).toContain("9:44:47 AM EAT");
+  });
+
   it("counts unique days and includes the elapsed time of an open session", () => {
     const now = new Date(2026, 11, 5, 15);
     const summary = summarizeAttendance(
