@@ -46,7 +46,12 @@ type Proposal = {
   created_at: string;
   updated_at: string;
 };
-type Project = { id: string; name: string; client_name: string };
+type Project = {
+  id: string;
+  name: string;
+  client_name: string;
+  service_category: string;
+};
 
 function Page() {
   const { rows, loading, error, refresh } = useWebsiteRows<Proposal>("cms_proposals");
@@ -122,6 +127,16 @@ function Page() {
       proposal.digital_signature_user_id ?? (proposal.digital_signature_path ? "company" : ""),
     );
     setOpen(true);
+  };
+
+  const selectProject = (selectedProjectId: string) => {
+    setProjectId(selectedProjectId);
+    const project = projects.find((item) => item.id === selectedProjectId);
+    if (!project) return;
+
+    setClient(project.client_name);
+    setTitle(project.name);
+    setItems([{ description: project.service_category || project.name, amount: 0 }]);
   };
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -600,7 +615,7 @@ function Page() {
                 <select
                   id="proposal-project"
                   value={projectId}
-                  onChange={(event) => setProjectId(event.target.value)}
+                  onChange={(event) => selectProject(event.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="">No linked project</option>
@@ -610,6 +625,10 @@ function Page() {
                     </option>
                   ))}
                 </select>
+                <p className="text-xs text-muted-foreground">
+                  Selecting a project fills the client, title, and service description. Enter
+                  amounts manually.
+                </p>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="proposal-valid">Valid until</Label>

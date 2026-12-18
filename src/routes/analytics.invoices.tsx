@@ -308,6 +308,7 @@ function Page() {
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
   const [saving, setSaving] = useState(false);
   const [lines, setLines] = useState<InvoiceLine[]>([{ description: "", amount: 0 }]);
+  const [client, setClient] = useState("");
   const [projectId, setProjectId] = useState("");
   const [includeSignature, setIncludeSignature] = useState(false);
   const [signatureSource, setSignatureSource] = useState("");
@@ -347,6 +348,7 @@ function Page() {
 
   const resetCreate = () => {
     setLines([{ description: "", amount: 0 }]);
+    setClient("");
     setProjectId("");
     setIncludeSignature(false);
     setSignatureSource("");
@@ -388,7 +390,7 @@ function Page() {
     }
     setSaving(true);
     const invoiceData = {
-      client: String(form.get("client")).trim(),
+      client: client.trim(),
       client_email: String(form.get("client_email") ?? "").trim() || null,
       client_address: String(form.get("client_address") ?? "").trim(),
       client_phone: String(form.get("client_phone") ?? "").trim(),
@@ -422,12 +424,29 @@ function Page() {
   const editInvoice = (invoice: Invoice) => {
     setEditingInvoice(invoice);
     setLines(invoice.line_items);
+    setClient(invoice.client);
     setProjectId(invoice.project_id ?? "");
     setIncludeSignature(Boolean(invoice.digital_signature_path));
     setSignatureSource(
       invoice.digital_signature_user_id ?? (invoice.digital_signature_path ? "company" : ""),
     );
     setCreateOpen(true);
+  };
+
+  const selectProject = (selectedProjectId: string) => {
+    setProjectId(selectedProjectId);
+    const project = projects.find((item) => item.id === selectedProjectId);
+    if (!project) return;
+
+    setClient(project.client_name);
+    setLines([
+      {
+        description: project.service_category
+          ? `${project.name} - ${project.service_category}`
+          : project.name,
+        amount: 0,
+      },
+    ]);
   };
 
   const deleteInvoice = async (invoice: Invoice) => {
@@ -715,7 +734,8 @@ function Page() {
                 <Input
                   id="invoice-client"
                   name="client"
-                  defaultValue={editingInvoice?.client}
+                  value={client}
+                  onChange={(event) => setClient(event.target.value)}
                   required
                 />
               </div>
@@ -751,7 +771,7 @@ function Page() {
                 <select
                   id="invoice-project"
                   value={projectId}
-                  onChange={(event) => setProjectId(event.target.value)}
+                  onChange={(event) => selectProject(event.target.value)}
                   className="h-9 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="">No linked project</option>
@@ -761,6 +781,10 @@ function Page() {
                     </option>
                   ))}
                 </select>
+                <p className="text-xs text-muted-foreground">
+                  Selecting a project fills the client and service description. Enter amounts
+                  manually.
+                </p>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="invoice-issue-date">Issue date *</Label>
